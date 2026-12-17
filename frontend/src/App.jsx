@@ -4,6 +4,7 @@ import Layout from './components/Layout'
 import NotFoundPage from './pages/NotFoundPage'
 import ProfilPage from './pages/ProfilPage'
 import LayananPage from './pages/LayananPage'
+import KontakPage from './pages/KontakPage'
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -25,15 +26,8 @@ export default function App() {
 
           <Route path="/layanan" element={<LayananPage />} />
           
-          <Route
-            path="/kontak"
-            element={
-              <PlaceholderPage
-                title="Kontak"
-                description="Formulir pesan dan informasi kontak akan dibangun di Sub-Tahap 14."
-              />
-            }
-          />
+          <Route path="/kontak" element={<KontakPage />} />
+          
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
