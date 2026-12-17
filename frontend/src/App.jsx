@@ -1,3 +1,4 @@
+import HomePage from './pages/HomePage'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import NotFoundPage from './pages/NotFoundPage'
@@ -16,15 +17,8 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route
-            path="/"
-            element={
-              <PlaceholderPage
-                title="Beranda"
-                description="Halaman beranda PAUD 'Aisyiyah Pabelan akan dibangun di Sub-Tahap 11."
-              />
-            }
-          />
+          <Route path="/" element={<HomePage />} />
+          
           <Route
             path="/profil"
             element={
