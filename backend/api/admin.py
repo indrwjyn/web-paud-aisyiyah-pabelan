@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
 
 admin.site.site_header = "Admin Website PAUD 'Aisyiyah Pabelan"
 admin.site.site_title = "Admin PAUD 'Aisyiyah Pabelan"
@@ -123,3 +123,22 @@ class PesanMasukAdmin(admin.ModelAdmin):
     @admin.action(description="Tandai pesan terpilih sebagai belum dibaca")
     def tandai_belum_dibaca(self, request, queryset):
         queryset.update(sudah_dibaca=False)
+
+@admin.register(Berita)
+class BeritaAdmin(admin.ModelAdmin):
+    list_display = ("judul", "status", "tanggal_terbit")
+    list_filter = ("status", "tanggal_terbit")
+    list_editable = ("status",)
+    search_fields = ("judul", "ringkasan", "isi")
+    prepopulated_fields = {"slug": ("judul",)}
+    date_hierarchy = "tanggal_terbit"
+    ordering = ("-tanggal_terbit", "-id")
+    actions = ("jadikan_terbit", "jadikan_draf")
+
+    @admin.action(description="Tandai berita terpilih sebagai terbit")
+    def jadikan_terbit(self, request, queryset):
+        queryset.update(status="terbit")
+
+    @admin.action(description="Tandai berita terpilih sebagai draf")
+    def jadikan_draf(self, request, queryset):
+        queryset.update(status="draf")
