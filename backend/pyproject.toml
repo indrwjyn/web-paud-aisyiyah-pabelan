@@ -1,0 +1,31 @@
+[project]
+name = "paud-aisyiyah-pabelan-backend"
+version = "0.1.0"
+description = "Backend REST API Django + DRF untuk Website PAUD 'Aisyiyah Pabelan"
+requires-python = ">=3.12"
+dependencies = [
+    "dj-database-url>=2.2",
+    "django>=6.0,<7.0",
+    "django-cors-headers>=4.4",
+    "django-filter>=24.3",
+    "djangorestframework>=3.17",
+    "djangorestframework-simplejwt>=5.3",
+    "gunicorn>=23.0",
+    "pillow>=11.0",
+    "psycopg[binary]>=3.2",
+    "python-dotenv>=1.0",
+    "whitenoise>=6.7",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = ["*/migrations/*", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
