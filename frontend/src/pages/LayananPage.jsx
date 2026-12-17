@@ -1,0 +1,170 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, BookOpen, Clock, Users } from 'lucide-react'
+import { api } from '../lib/api'
+
+export default function LayananPage() {
+  const [layanan, setLayanan] = useState([])
+  const [kategoriAktif, setKategoriAktif] = useState('semua')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    async function loadLayanan() {
+      try {
+        const data = await api.getLayanan()
+        if (!active) return
+        setLayanan(Array.isArray(data) ? data : [])
+      } catch (err) {
+        if (!active) return
+        setError(err.message || 'Gagal memuat data layanan dari server.')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    loadLayanan()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const daftarKategori = useMemo(() => {
+    const unik = new Set(
+      layanan
+        .map((item) => (item.kategori || '').toLowerCase())
+        .filter(Boolean)
+    )
+    return ['semua', ...Array.from(unik)]
+  }, [layanan])
+
+  const layananTersaring = useMemo(() => {
+    if (kategoriAktif === 'semua') return layanan
+    return layanan.filter(
+      (item) => (item.kategori || '').toLowerCase() === kategoriAktif
+    )
+  }, [layanan, kategoriAktif])
+
+  if (loading) {
+    return (
+      <section className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6 lg:px-8">
+        <p className="text-sm text-slate-500">Memuat daftar layanan &amp; program...</p>
+      </section>
+    )
+  }
+
+  return (
+    <div className="bg-stone-50 pb-16">
+      {/* Header Halaman */}
+      <section className="bg-brand-900 text-white">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+          <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-emerald-100">
+            Program Pendidikan
+          </span>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+            Layanan &amp; Program
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-emerald-100/90 sm:text-base">
+            Berbagai jenjang dan pilihan kelas yang dirancang untuk tumbuh kembang anak secara optimal dan Islami.
+          </p>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
+        {error && (
+          <div className="mb-8 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            Data layanan belum dapat dimuat: {error}. Pastikan backend Django sedang berjalan.
+          </div>
+        )}
+
+        {/* Filter Kategori */}
+        {daftarKategori.length > 1 && (
+          <div className="mb-8 flex flex-wrap gap-2">
+            {daftarKategori.map((kat) => {
+              const aktif = kategoriAktif === kat
+              return (
+                <button
+                  key={kat}
+                  type="button"
+                  onClick={() => setKategoriAktif(kat)}
+                  className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize transition-colors ${
+                    aktif
+                      ? 'bg-brand-700 text-white shadow-sm'
+                      : 'border border-stone-200 bg-white text-slate-600 hover:border-brand-600 hover:text-brand-700'
+                  }`}
+                >
+                  {kat}
+                </button>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Daftar Kartu Layanan */}
+        {layananTersaring.length === 0 ? (
+          <div className="rounded-xl border border-stone-200 bg-white p-10 text-center text-sm text-slate-500">
+            Belum ada layanan pada kategori ini.
+          </div>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {layananTersaring.map((item) => (
+              <article
+                key={item.id || item.slug}
+                className="flex flex-col rounded-xl border border-stone-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold capitalize text-brand-700">
+                    {item.kategori || 'Program'}
+                  </span>
+                  <BookOpen className="h-4 w-4 text-brand-600" />
+                </div>
+
+                <h2 className="mt-4 text-lg font-bold text-slate-900">
+                  {item.nama}
+                </h2>
+
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+                  {item.deskripsi || item.ringkasan || 'Informasi lengkap dapat ditanyakan melalui halaman kontak.'}
+                </p>
+
+                {(item.jadwal || item.usia_sasaran || item.kuota) && (
+                  <div className="mt-4 space-y-1.5 border-t border-stone-100 pt-4 text-xs text-slate-500">
+                    {item.jadwal && (
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-3.5 w-3.5 text-brand-600" />
+                        <span>{item.jadwal}</span>
+                      </div>
+                    )}
+                    {item.usia_sasaran && (
+                      <div className="flex items-center gap-2">
+                        <Users className="h-3.5 w-3.5 text-brand-600" />
+                        <span>Usia: {item.usia_sasaran}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+
+        {/* Ajakan Kontak / Pendaftaran */}
+        <section className="mt-14 rounded-2xl bg-brand-800 px-6 py-10 text-center text-white sm:px-10">
+          <h2 className="text-2xl font-bold">Ingin mendaftarkan buah hati Anda?</h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm text-emerald-100/90">
+            Hubungi kami untuk informasi biaya, jadwal pendaftaran, atau kunjungan langsung ke sekolah.
+          </p>
+          <Link
+            to="/kontak"
+            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-accent-500 px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-accent-600"
+          >
+            Hubungi Kami
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </section>
+      </div>
+    </div>
+  )
+}
