@@ -6,15 +6,6 @@ import ProfilPage from './pages/ProfilPage'
 import LayananPage from './pages/LayananPage'
 import KontakPage from './pages/KontakPage'
 
-function PlaceholderPage({ title, description }) {
-  return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-bold text-slate-900">{title}</h1>
-      <p className="mt-2 text-slate-600">{description}</p>
-    </section>
-  )
-}
-
 export default function App() {
   return (
     <BrowserRouter>
@@ -27,7 +18,7 @@ export default function App() {
           <Route path="/layanan" element={<LayananPage />} />
           
           <Route path="/kontak" element={<KontakPage />} />
-          
+
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
