@@ -2,6 +2,21 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api'
 ).replace(/\/$/, '')
 
+const API_ORIGIN = (() => {
+  try {
+    return new URL(API_BASE_URL).origin
+  } catch {
+    return ''
+  }
+})()
+
+export function resolveMediaUrl(url) {
+  if (!url) return ''
+  if (/^https?:\/\//i.test(url)) return url
+  if (url.startsWith('/')) return `${API_ORIGIN}${url}`
+  return `${API_ORIGIN}/${url}`
+}
+
 async function request(path, options = {}) {
   const url = `${API_BASE_URL}${path}`
   const response = await fetch(url, {
@@ -42,6 +57,8 @@ export const api = {
   getPengurus: (params) => request(`/pengurus/${buildQuery(params)}`),
   getLayanan: (params) => request(`/layanan/${buildQuery(params)}`),
   getLayananDetail: (slug) => request(`/layanan/${encodeURIComponent(slug)}/`),
+  getBerita: (params) => request(`/berita/${buildQuery(params)}`),
+  getBeritaDetail: (slug) => request(`/berita/${encodeURIComponent(slug)}/`),
   getTautan: () => request('/tautan/'),
   postPesan: (payload) =>
     request('/pesan/', {
