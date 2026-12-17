@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
-from .models import Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
-
+from .models import Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
 
 class ProfilSerializer(serializers.ModelSerializer):
     class Meta:
@@ -119,3 +118,28 @@ class PesanMasukCreateSerializer(serializers.ModelSerializer):
                 "Harap isi minimal salah satu kontak: alamat email atau nomor telepon."
             )
         return attrs
+
+class BeritaListSerializer(serializers.ModelSerializer):
+    """Serializer ringkas untuk daftar berita publik."""
+
+    class Meta:
+        model = Berita
+        fields = (
+            "id",
+            "judul",
+            "slug",
+            "ringkasan",
+            "gambar",
+            "tanggal_terbit",
+        )
+
+
+class BeritaDetailSerializer(BeritaListSerializer):
+    """Serializer lengkap untuk detail berita publik."""
+
+    class Meta(BeritaListSerializer.Meta):
+        fields = BeritaListSerializer.Meta.fields + (
+            "isi",
+            "dibuat_pada",
+            "diperbarui_pada",
+        )
