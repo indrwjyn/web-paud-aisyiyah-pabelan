@@ -1,6 +1,6 @@
 from django.db import models
+from django.utils import timezone
 from django.utils.text import slugify
-
 
 class Profil(models.Model):
     """Profil utama PAUD 'Aisyiyah Pabelan (hanya 1 baris, dijaga di admin)."""
@@ -158,3 +158,65 @@ class PesanMasuk(models.Model):
 
     def __str__(self) -> str:
         return f"{self.nama}: {self.subjek}"
+
+class BeritaQuerySet(models.QuerySet):
+    """QuerySet kustom untuk menyaring berita yang layak tayang publik."""
+
+    def terbit(self):
+        return self.filter(
+            status=self.model.Status.TERBIT,
+            tanggal_terbit__lte=timezone.now(),
+        )
+
+
+class BeritaManager(models.Manager):
+    """Manager kustom Berita dengan metode .terbit()."""
+
+    def get_queryset(self):
+        return BeritaQuerySet(self.model, using=self._db)
+
+    def terbit(self):
+        return self.get_queryset().terbit()
+
+
+class Berita(models.Model):
+    """Berita dan dokumentasi kegiatan PAUD 'Aisyiyah Pabelan."""
+
+    class Status(models.TextChoices):
+        DRAF = "draf", "Draf"
+        TERBIT = "terbit", "Terbit"
+
+    judul = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=220, unique=True, blank=True)
+    ringkasan = models.TextField(blank=True)
+    isi = models.TextField()
+    gambar = models.ImageField(upload_to="berita/", blank=True, null=True)
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.DRAF,
+    )
+    tanggal_terbit = models.DateTimeField(default=timezone.now)
+    dibuat_pada = models.DateTimeField(auto_now_add=True)
+    diperbarui_pada = models.DateTimeField(auto_now=True)
+
+    objects = BeritaManager()
+
+    class Meta:
+        ordering = ["-tanggal_terbit", "-id"]
+        verbose_name = "Berita"
+        verbose_name_plural = "Berita"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base_slug = slugify(self.judul) or "berita"
+            slug = base_slug
+            counter = 1
+            while Berita.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+
+    def __str__(self) -> str:
+        return self.judul
