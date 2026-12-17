@@ -37,6 +37,11 @@ export default function Footer() {
               </Link>
             </li>
             <li>
+              <Link to="/berita" className="hover:text-white">
+                Berita &amp; Kegiatan
+              </Link>
+            </li>
+            <li>
               <Link to="/kontak" className="hover:text-white">
                 Kontak
               </Link>
