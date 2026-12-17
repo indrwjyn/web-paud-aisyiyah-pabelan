@@ -1,14 +1,16 @@
 import tempfile
+from datetime import timedelta
 from io import StringIO
 
 from django.core.cache import cache
 from django.core.management import call_command
 from django.test import override_settings
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
 
 
 class HealthDanProfilAPITest(APITestCase):
@@ -225,3 +227,109 @@ class SeedDataCommandTest(APITestCase):
         self.assertEqual(Pengurus.objects.count(), 7)
         self.assertEqual(Layanan.objects.count(), 8)
         self.assertEqual(TautanTerkait.objects.count(), 3)
+
+class BeritaAPITest(APITestCase):
+    def setUp(self):
+        self.now = timezone.now()
+        self.list_url = reverse("berita-list")
+        self.berita_terbit = []
+
+        for i in range(1, 8):
+            judul = f"Berita Karnaval {i}" if i == 1 else f"Berita Uji {i}"
+            ringkasan = (
+                "Ringkasan kegiatan parenting." if i == 2 else f"Ringkasan {i}"
+            )
+            isi = (
+                "Isi lengkap tentang outing class."
+                if i == 3
+                else f"Isi lengkap {i}"
+            )
+            self.berita_terbit.append(
+                Berita.objects.create(
+                    judul=judul,
+                    ringkasan=ringkasan,
+                    isi=isi,
+                    status="terbit",
+                    tanggal_terbit=self.now - timedelta(hours=i),
+                )
+            )
+
+        self.draf = Berita.objects.create(
+            judul="Berita Draf Rahasia",
+            ringkasan="Ringkasan draf",
+            isi="Isi draf",
+            status="draf",
+            tanggal_terbit=self.now - timedelta(hours=1),
+        )
+        self.masa_depan = Berita.objects.create(
+            judul="Berita Masa Depan Terjadwal",
+            ringkasan="Ringkasan jadwal nanti",
+            isi="Isi nanti",
+            status="terbit",
+            tanggal_terbit=self.now + timedelta(days=2),
+        )
+
+    def test_manager_terbit_hanya_berita_publik(self):
+        qs = Berita.objects.terbit()
+        self.assertEqual(qs.count(), 7)
+        self.assertNotIn(self.draf, qs)
+        self.assertNotIn(self.masa_depan, qs)
+
+    def test_daftar_berita_pagination_dan_field_ringkas(self):
+        res_p1 = self.client.get(self.list_url)
+        self.assertEqual(res_p1.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_p1.data["count"], 7)
+        self.assertEqual(len(res_p1.data["results"]), 6)
+        self.assertIsNotNone(res_p1.data["next"])
+        self.assertEqual(res_p1.data["results"][0]["judul"], "Berita Karnaval 1")
+        self.assertNotIn("isi", res_p1.data["results"][0])
+        self.assertNotIn("status", res_p1.data["results"][0])
+
+        res_p2 = self.client.get(self.list_url, {"page": 2})
+        self.assertEqual(res_p2.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(res_p2.data["results"]), 1)
+        self.assertIsNone(res_p2.data["next"])
+
+    def test_pencarian_berita_dan_tidak_membocorkan_draf(self):
+        res_judul = self.client.get(self.list_url, {"search": "Karnaval"})
+        self.assertEqual(res_judul.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_judul.data["count"], 1)
+
+        res_ringkasan = self.client.get(self.list_url, {"search": "parenting"})
+        self.assertEqual(res_ringkasan.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_ringkasan.data["count"], 1)
+
+        res_isi = self.client.get(self.list_url, {"search": "outing class"})
+        self.assertEqual(res_isi.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_isi.data["count"], 1)
+
+        res_draf = self.client.get(self.list_url, {"search": "Rahasia"})
+        self.assertEqual(res_draf.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_draf.data["count"], 0)
+
+        res_depan = self.client.get(self.list_url, {"search": "Terjadwal"})
+        self.assertEqual(res_depan.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_depan.data["count"], 0)
+
+    def test_detail_berita_berdasarkan_slug(self):
+        res_ok = self.client.get(
+            reverse("berita-detail", kwargs={"slug": self.berita_terbit[0].slug})
+        )
+        self.assertEqual(res_ok.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_ok.data["judul"], "Berita Karnaval 1")
+        self.assertIn("isi", res_ok.data)
+        self.assertNotIn("status", res_ok.data)
+
+        res_draf = self.client.get(
+            reverse("berita-detail", kwargs={"slug": self.draf.slug})
+        )
+        self.assertEqual(res_draf.status_code, status.HTTP_404_NOT_FOUND)
+
+        res_depan = self.client.get(
+            reverse("berita-detail", kwargs={"slug": self.masa_depan.slug})
+        )
+        self.assertEqual(res_depan.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_post_berita_publik_ditolak(self):
+        response = self.client.post(self.list_url, {"judul": "Coba Tambah"})
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
