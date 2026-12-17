@@ -2,6 +2,7 @@ import HomePage from './pages/HomePage'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import NotFoundPage from './pages/NotFoundPage'
+import ProfilPage from './pages/ProfilPage'
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -19,15 +20,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />
           
-          <Route
-            path="/profil"
-            element={
-              <PlaceholderPage
-                title="Profil & Pengurus"
-                description="Halaman profil sekolah dan pengurus akan dibangun di Sub-Tahap 12."
-              />
-            }
-          />
+         <Route path="/profil" element={<ProfilPage />} />
           <Route
             path="/layanan"
             element={
