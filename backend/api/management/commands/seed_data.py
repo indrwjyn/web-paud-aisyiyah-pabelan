@@ -1,10 +1,12 @@
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from django.conf import settings
 from django.core.files import File
 from django.core.management.base import BaseCommand
+from django.utils import timezone
 
-from api.models import Layanan, Pengurus, Profil, TautanTerkait
+from api.models import Berita, Layanan, Pengurus, Profil, TautanTerkait
 
 SEED_ASSETS_DIR = Path(settings.BASE_DIR) / "seed_assets"
 
@@ -227,6 +229,158 @@ TAUTAN_TERKAIT_DATA = [
     },
 ]
 
+BERITA_DATA = [
+    {
+        "slug": "pembelajaran-bermain-kelompok-bermain",
+        "judul": "Kegiatan Bermain Sambil Belajar di Kelompok Bermain (KB)",
+        "ringkasan": (
+            "Peserta didik Kelompok Bermain mengikuti aktivitas motorik, bahasa, "
+            "dan pengenalan pojok baca yang menyenangkan."
+        ),
+        "isi": (
+            "Peserta didik Kelompok Bermain (KB) PAUD 'Aisyiyah Pabelan melaksanakan "
+            "kegiatan belajar berbasis bermain di area pojok baca dan ruang kelas. "
+            "Aktivitas ini dirancang untuk melatih kemampuan motorik halus, keberanian "
+            "berkomunikasi, serta pembiasaan karakter sejak usia 3–4 tahun.\n\n"
+            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita "
+            "dan dapat diperbarui melalui Django Admin."
+        ),
+        "status": Berita.Status.TERBIT,
+        "tanggal_terbit": datetime(2026, 12, 12, 8, 30),
+        "gambar_aset": "layanan_kb_pojok_baca.jpg",
+    },
+    {
+        "slug": "latihan-rutin-tapak-suci",
+        "judul": "Latihan Rutin Ekstrakurikuler Tapak Suci",
+        "ringkasan": (
+            "Melatih ketangkasan, kedisiplinan, dan kepercayaan diri anak melalui "
+            "gerakan dasar Tapak Suci."
+        ),
+        "isi": (
+            "Kegiatan ekstrakurikuler Tapak Suci dilaksanakan sesuai jadwal sekolah "
+            "dengan pendampingan yang menyesuaikan tahapan usia dini. Anak-anak berlatih "
+            "gerak motorik kasar, keseimbangan, serta sikap disiplin bersama teman sebaya.\n\n"
+            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita."
+        ),
+        "status": Berita.Status.TERBIT,
+        "tanggal_terbit": datetime(2026, 12, 8, 9, 0),
+        "gambar_aset": None,
+    },
+    {
+        "slug": "kegiatan-tahfidz-surat-pendek",
+        "judul": "Pembiasaan Tahfidz Surat-Surat Pendek dan Doa Harian",
+        "ringkasan": (
+            "Mengenalkan hafalan surat pendek Al-Qur'an dan doa sehari-hari dengan "
+            "metode ramah anak."
+        ),
+        "isi": (
+            "Melalui program ekstrakurikuler Tahfidz, peserta didik PAUD 'Aisyiyah Pabelan "
+            "dibiasakan mengenal dan melafalkan surat-surat pendek serta doa harian secara "
+            "bertahap. Metode pengulangan yang ringan membantu anak menikmati suasana belajar "
+            "berbasis nilai keislaman.\n\n"
+            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita."
+        ),
+        "status": Berita.Status.TERBIT,
+        "tanggal_terbit": datetime(2026, 12, 3, 8, 0),
+        "gambar_aset": "hero_gedung_depan.jpg",
+    },
+    {
+        "slug": "latihan-drumband-persiapan-tampil",
+        "judul": "Latihan Drumband Melatih Irama dan Kekompakan Anak",
+        "ringkasan": (
+            "Ekstrakurikuler drumband mengembangkan kepekaan ritme, koordinasi gerak, "
+            "dan kerja sama tim."
+        ),
+        "isi": (
+            "Peserta didik mengikuti latihan drumband dengan antusias untuk mengenali "
+            "pola irama sederhana dan kekompakan barisan. Kegiatan ini menjadi sarana "
+            "melatih konsentrasi sekaligus menumbuhkan rasa percaya diri saat tampil "
+            "bersama.\n\n"
+            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita."
+        ),
+        "status": Berita.Status.TERBIT,
+        "tanggal_terbit": datetime(2026, 11, 27, 10, 0),
+        "gambar_aset": None,
+    },
+    {
+        "slug": "suasana-belajar-kelompok-a-dan-b",
+        "judul": "Aktivitas Pembelajaran Kelompok A dan B Taman Kanak-Kanak",
+        "ringkasan": (
+            "Gambaran kegiatan kelas TK dalam membangun kemandirian dan kesiapan "
+            "menuju jenjang sekolah dasar."
+        ),
+        "isi": (
+            "Ruang kelas Taman Kanak-Kanak (TK) PAUD 'Aisyiyah Pabelan menjadi tempat "
+            "beraktivitas peserta didik Kelompok A (4–5 tahun) dan Kelompok B (5–6 tahun). "
+            "Pembelajaran mengintegrasikan pembiasaan karakter Islami, literasi awal, "
+            "dan numerasi sederhana.\n\n"
+            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita."
+        ),
+        "status": Berita.Status.TERBIT,
+        "tanggal_terbit": datetime(2026, 11, 21, 9, 30),
+        "gambar_aset": "layanan_tk_ruang_kelas.jpg",
+    },
+    {
+        "slug": "aktivitas-harian-kelas-fullday",
+        "judul": "Pendampingan Belajar dan Pengasuhan di Kelas Fullday",
+        "ringkasan": (
+            "Kelas Fullday melayani peserta didik pukul 07.30–15.00 WIB sebagai "
+            "dukungan bagi orang tua."
+        ),
+        "isi": (
+            "Kelas Fullday PAUD 'Aisyiyah Pabelan berlangsung dari pagi hingga sore hari "
+            "pukul 07.30–15.00 WIB. Program ini membantu orang tua yang membutuhkan "
+            "pendampingan belajar dan pengasuhan anak yang aman dan terpadu di lingkungan "
+            "sekolah.\n\n"
+            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita."
+        ),
+        "status": Berita.Status.TERBIT,
+        "tanggal_terbit": datetime(2026, 11, 15, 13, 0),
+        "gambar_aset": "layanan_reguler_fullday_gedung.jpg",
+    },
+    {
+        "slug": "informasi-layanan-tpa-dan-jam-operasional",
+        "judul": "Informasi Layanan TPA dan Jam Operasional Sekolah",
+        "ringkasan": (
+            "Ringkasan jadwal Kelas Reguler, Kelas Fullday, serta layanan Taman "
+            "Penitipan Anak di PAUD 'Aisyiyah Pabelan."
+        ),
+        "isi": (
+            "PAUD 'Aisyiyah Pabelan menyelenggarakan Kelas Reguler pada pukul 07.30–11.30 WIB "
+            "serta Kelas Fullday dan layanan Taman Penitipan Anak (TPA) pada pukul "
+            "07.30–15.00 WIB di Jl. Mendungan RT 02 RW 05, Pabelan, Kartasura.\n\n"
+            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita."
+        ),
+        "status": Berita.Status.TERBIT,
+        "tanggal_terbit": datetime(2026, 11, 9, 8, 0),
+        "gambar_aset": "hero_gedung_depan.jpg",
+    },
+    {
+        "slug": "draf-pengumuman-kegiatan-semester",
+        "judul": "[Draf] Pengumuman Kegiatan Akhir Semester",
+        "ringkasan": "Contoh berita berstatus draf untuk pengujian filter admin.",
+        "isi": (
+            "Berita ini berstatus draf sehingga tidak boleh tampil pada endpoint "
+            "publik maupun halaman frontend."
+        ),
+        "status": Berita.Status.DRAF,
+        "tanggal_terbit": datetime(2026, 12, 15, 10, 0),
+        "gambar_aset": None,
+    },
+    {
+        "slug": "pengumuman-jadwal-kegiatan-mendatang",
+        "judul": "[Terjadwal] Informasi Kegiatan Bulan Depan",
+        "ringkasan": "Contoh berita terjadwal dengan tanggal terbit di masa depan.",
+        "isi": (
+            "Berita ini berstatus terbit namun tanggal terbitnya diatur di masa depan "
+            "sehingga belum muncul di daftar publik hingga waktunya tiba."
+        ),
+        "status": Berita.Status.TERBIT,
+        "terjadwal_hari": 7,
+        "gambar_aset": None,
+    },
+]
+
 
 class Command(BaseCommand):
     help = "Mengisi data awal PAUD 'Aisyiyah Pabelan secara idempotent."
@@ -324,10 +478,35 @@ class Command(BaseCommand):
             f"- Tautan Terkait: {len(TAUTAN_TERKAIT_DATA)} total ({created_count} baru)"
         )
 
+    
+    def _seed_berita(self):
+        created_count = 0
+        for item in BERITA_DATA:
+            if "terjadwal_hari" in item:
+                tanggal_terbit = timezone.now() + timedelta(days=item["terjadwal_hari"])
+            else:
+                tanggal_terbit = timezone.make_aware(item["tanggal_terbit"])
+
+            berita, created = Berita.objects.update_or_create(
+                slug=item["slug"],
+                defaults={
+                    "judul": item["judul"],
+                    "ringkasan": item["ringkasan"],
+                    "isi": item["isi"],
+                    "status": item["status"],
+                    "tanggal_terbit": tanggal_terbit,
+                },
+            )
+            self._attach_seed_image(berita, "gambar", item["gambar_aset"])
+            if created:
+                created_count += 1
+        self.stdout.write(f"- Berita: {len(BERITA_DATA)} total ({created_count} baru)")
+
     def handle(self, *args, **options):
         self.stdout.write("Memulai seed data PAUD 'Aisyiyah Pabelan...")
         self._seed_profil()
         self._seed_pengurus()
         self._seed_layanan()
         self._seed_tautan()
+        self._seed_berita()
         self.stdout.write(self.style.SUCCESS("Seed data selesai dengan aman (idempotent)."))
