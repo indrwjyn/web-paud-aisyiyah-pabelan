@@ -15,8 +15,8 @@ class HealthDanProfilAPITest(APITestCase):
     def test_health_check_mengembalikan_ok(self):
         response = self.client.get(reverse("api-health"))
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["status"], "ok")
-
+        self.assertEqual(response.json()["status"], "ok")
+        
     def test_profil_kosong_mengembalikan_404(self):
         response = self.client.get(reverse("profil-detail"))
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
