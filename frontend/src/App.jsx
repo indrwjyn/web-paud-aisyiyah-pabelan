@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import NotFoundPage from './pages/NotFoundPage'
 import ProfilPage from './pages/ProfilPage'
+import LayananPage from './pages/LayananPage'
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -21,15 +22,9 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           
          <Route path="/profil" element={<ProfilPage />} />
-          <Route
-            path="/layanan"
-            element={
-              <PlaceholderPage
-                title="Layanan & Program"
-                description="Daftar layanan dan kelas akan dibangun di Sub-Tahap 13."
-              />
-            }
-          />
+
+          <Route path="/layanan" element={<LayananPage />} />
+          
           <Route
             path="/kontak"
             element={
