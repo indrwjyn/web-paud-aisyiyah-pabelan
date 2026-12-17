@@ -1,8 +1,11 @@
 from django.http import Http404
-from rest_framework import generics, permissions
+from rest_framework import filters, generics, permissions
+from rest_framework.pagination import PageNumberPagination
 
-from .models import Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
 from .serializers import (
+    BeritaDetailSerializer,
+    BeritaListSerializer,
     LayananSerializer,
     PengurusSerializer,
     PesanMasukCreateSerializer,
@@ -79,3 +82,32 @@ class PesanMasukCreateView(generics.CreateAPIView):
     serializer_class = PesanMasukCreateSerializer
     permission_classes = [permissions.AllowAny]
     throttle_scope = "pesan_publik"
+
+class BeritaPagination(PageNumberPagination):
+    """Pagination khusus daftar berita: 6 berita per halaman."""
+
+    page_size = 6
+
+
+class BeritaListView(generics.ListAPIView):
+    """Daftar berita publik yang sudah terbit (pagination 6 & pencarian)."""
+
+    serializer_class = BeritaListSerializer
+    permission_classes = [permissions.AllowAny]
+    pagination_class = BeritaPagination
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["judul", "ringkasan", "isi"]
+
+    def get_queryset(self):
+        return Berita.objects.terbit()
+
+
+class BeritaDetailView(generics.RetrieveAPIView):
+    """Detail satu berita publik berdasarkan slug (404 untuk draf/masa depan)."""
+
+    serializer_class = BeritaDetailSerializer
+    permission_classes = [permissions.AllowAny]
+    lookup_field = "slug"
+
+    def get_queryset(self):
+        return Berita.objects.terbit()
