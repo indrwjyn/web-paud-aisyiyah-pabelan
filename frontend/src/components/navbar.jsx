@@ -6,6 +6,7 @@ const navItems = [
   { to: '/', label: 'Beranda', end: true },
   { to: '/profil', label: 'Profil' },
   { to: '/layanan', label: 'Layanan' },
+  { to: '/berita', label: 'Berita' },
   { to: '/kontak', label: 'Kontak' },
 ]
 

@@ -1,11 +1,31 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, ExternalLink, GraduationCap, Users } from 'lucide-react'
-import { api } from '../lib/api'
+import {
+  ArrowRight,
+  BookOpen,
+  Calendar,
+  ExternalLink,
+  GraduationCap,
+  Newspaper,
+  Users,
+} from 'lucide-react'
+import { api, resolveMediaUrl } from '../lib/api'
+
+function formatTanggal(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date)
+}
 
 export default function HomePage() {
   const [profil, setProfil] = useState(null)
   const [layanan, setLayanan] = useState([])
+  const [berita, setBerita] = useState([])
   const [tautan, setTautan] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -15,16 +35,51 @@ export default function HomePage() {
 
     async function loadBeranda() {
       try {
-        const [profilData, layananData, tautanData] = await Promise.all([
-          api.getProfil(),
-          api.getLayanan(),
-          api.getTautan(),
-        ])
+        const [profilRes, layananRes, tautanRes, beritaRes] =
+          await Promise.allSettled([
+            api.getProfil(),
+            api.getLayanan(),
+            api.getTautan(),
+            api.getBerita({ page: 1 }),
+          ])
 
         if (!active) return
-        setProfil(profilData)
-        setLayanan(Array.isArray(layananData) ? layananData.slice(0, 4) : [])
-        setTautan(Array.isArray(tautanData) ? tautanData : [])
+
+        const errors = []
+
+        if (profilRes.status === 'fulfilled') {
+          setProfil(profilRes.value)
+        } else {
+          errors.push(profilRes.reason?.message || 'Gagal memuat profil.')
+        }
+
+        if (layananRes.status === 'fulfilled') {
+          const layananData = layananRes.value
+          setLayanan(Array.isArray(layananData) ? layananData.slice(0, 4) : [])
+        } else {
+          errors.push(layananRes.reason?.message || 'Gagal memuat layanan.')
+        }
+
+        if (tautanRes.status === 'fulfilled') {
+          const tautanData = tautanRes.value
+          setTautan(Array.isArray(tautanData) ? tautanData : [])
+        } else {
+          errors.push(tautanRes.reason?.message || 'Gagal memuat tautan.')
+        }
+
+        if (beritaRes.status === 'fulfilled') {
+          const beritaData = beritaRes.value
+          const items = Array.isArray(beritaData)
+            ? beritaData
+            : beritaData?.results || []
+          setBerita(items.slice(0, 3))
+        } else {
+          errors.push(beritaRes.reason?.message || 'Gagal memuat berita.')
+        }
+
+        if (errors.length > 0) {
+          setError(errors[0])
+        }
       } catch (err) {
         if (!active) return
         setError(err.message || 'Gagal memuat data dari server.')
@@ -177,6 +232,110 @@ export default function HomePage() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* Berita Terbaru */}
+      <section className="border-t border-stone-200 bg-stone-50 py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">
+                Berita Terbaru
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Kabar dan kegiatan terkini dari PAUD &apos;Aisyiyah Pabelan.
+              </p>
+            </div>
+            <Link
+              to="/berita"
+              className="hidden items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800 sm:inline-flex"
+            >
+              Semua Berita
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {berita.length === 0 ? (
+            <p className="mt-6 rounded-xl border border-stone-200 bg-white p-6 text-sm text-slate-500">
+              Belum ada berita yang diterbitkan.
+            </p>
+          ) : (
+            <div className="mt-6 grid gap-6 md:grid-cols-3">
+              {berita.map((item) => {
+                const imageUrl = resolveMediaUrl(item.gambar)
+                const tanggal = formatTanggal(item.tanggal_terbit)
+
+                return (
+                  <article
+                    key={item.id || item.slug}
+                    className="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                  >
+                    <Link
+                      to={`/berita/${encodeURIComponent(item.slug)}`}
+                      className="block h-48 w-full overflow-hidden bg-brand-50"
+                    >
+                      {imageUrl ? (
+                        <img
+                          src={imageUrl}
+                          alt={item.judul}
+                          className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-brand-600">
+                          <Newspaper className="h-10 w-10" />
+                          <span className="text-xs font-medium text-brand-700">
+                            PAUD &apos;Aisyiyah Pabelan
+                          </span>
+                        </div>
+                      )}
+                    </Link>
+
+                    <div className="flex flex-1 flex-col p-5">
+                      {tanggal && (
+                        <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                          <Calendar className="h-3.5 w-3.5 text-brand-600" />
+                          <time dateTime={item.tanggal_terbit}>{tanggal}</time>
+                        </div>
+                      )}
+
+                      <h3 className="mt-2.5 line-clamp-2 text-lg font-bold leading-snug text-slate-900">
+                        <Link
+                          to={`/berita/${encodeURIComponent(item.slug)}`}
+                          className="hover:text-brand-700"
+                        >
+                          {item.judul}
+                        </Link>
+                      </h3>
+
+                      <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-slate-600">
+                        {item.ringkasan ||
+                          'Baca selengkapnya untuk melihat isi berita.'}
+                      </p>
+
+                      <Link
+                        to={`/berita/${encodeURIComponent(item.slug)}`}
+                        className="mt-4 inline-flex items-center gap-1.5 border-t border-stone-100 pt-4 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                      >
+                        Baca Selengkapnya
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          )}
+
+          <div className="mt-6 sm:hidden">
+            <Link
+              to="/berita"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+            >
+              Semua Berita
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* Tautan Terkait */}
