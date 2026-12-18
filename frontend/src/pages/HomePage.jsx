@@ -162,7 +162,7 @@ export default function HomePage() {
 
       {/* Statistik Ringkas */}
       {profil && (
-        <section className="mx-auto -mt-8 max-w-6xl px-4 sm:px-6 lg:px-8">
+        <section className="relative z-20 mx-auto -mt-8 max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="flex items-center gap-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
