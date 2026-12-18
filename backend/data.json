@@ -1,0 +1,406 @@
+[
+{
+  "model": "api.profil",
+  "pk": 1,
+  "fields": {
+    "nama": "PAUD 'Aisyiyah Pabelan",
+    "nama_singkat": "PAUD 'Aisyiyah Pabelan",
+    "tagline": "Pendidikan Anak Usia Dini di Bawah Naungan 'Aisyiyah Ranting Pabelan",
+    "organisasi_induk": "'Aisyiyah Ranting Pabelan",
+    "tentang": "PAUD 'Aisyiyah Pabelan merupakan Amal Usaha 'Aisyiyah di bidang pendidikan anak usia dini yang berlokasi di Kelurahan Pabelan, Kecamatan Kartasura, Kabupaten Sukoharjo. Lembaga ini menyelenggarakan layanan Taman Kanak-Kanak (TK), Kelompok Bermain (KB), dan Taman Penitipan Anak (TPA) dengan pilihan kelas reguler maupun fullday.",
+    "sejarah": "",
+    "visi": "",
+    "misi": "",
+    "tujuan": "",
+    "alamat": "Jl. Mendungan RT 02 RW 05, Kelurahan Pabelan, Kecamatan Kartasura, Kabupaten Sukoharjo, Jawa Tengah 57162",
+    "telepon": "0858-4240-8677 / (0271) 7089283",
+    "email": "",
+    "jam_operasional": "Kelas Reguler: 07.30–11.30 WIB | Kelas Fullday: 07.30–15.00 WIB",
+    "jumlah_peserta_didik": 20,
+    "jumlah_guru": 3,
+    "jumlah_rombel": 3,
+    "foto_hero": "profil/hero_gedung_depan.jpg",
+    "diperbarui_pada": "2026-12-18T03:58:56.061Z"
+  }
+},
+{
+  "model": "api.pengurus",
+  "pk": 1,
+  "fields": {
+    "nama": "Dra. Hj. Purwaningsih",
+    "jabatan": "Ketua 'Aisyiyah Ranting Pabelan",
+    "kategori": "pengurus",
+    "periode": "2022–2027",
+    "urutan": 1,
+    "aktif": true
+  }
+},
+{
+  "model": "api.pengurus",
+  "pk": 2,
+  "fields": {
+    "nama": "Dra. Hj. Endang Susilowati",
+    "jabatan": "Ketua PAUD Dasmen PRA Pabelan",
+    "kategori": "pengurus",
+    "periode": "2022–2027",
+    "urutan": 2,
+    "aktif": true
+  }
+},
+{
+  "model": "api.pengurus",
+  "pk": 3,
+  "fields": {
+    "nama": "Dian Ardiyani",
+    "jabatan": "Ketua Komite Sekolah",
+    "kategori": "pengurus",
+    "periode": "2022–2027",
+    "urutan": 3,
+    "aktif": true
+  }
+},
+{
+  "model": "api.pengurus",
+  "pk": 4,
+  "fields": {
+    "nama": "Erni Widaningrum, S.Pd",
+    "jabatan": "Kepala Sekolah",
+    "kategori": "pendidik",
+    "periode": "TMT 2016–Sekarang",
+    "urutan": 4,
+    "aktif": true
+  }
+},
+{
+  "model": "api.pengurus",
+  "pk": 5,
+  "fields": {
+    "nama": "Emmy Rahayu Nur R., S.Pd",
+    "jabatan": "Guru Kelompok A",
+    "kategori": "pendidik",
+    "periode": "TMT 1982–Sekarang",
+    "urutan": 5,
+    "aktif": true
+  }
+},
+{
+  "model": "api.pengurus",
+  "pk": 6,
+  "fields": {
+    "nama": "Ria Ayu Rizki Nur F., S.Pd",
+    "jabatan": "Guru Kelompok B",
+    "kategori": "pendidik",
+    "periode": "TMT 2019–Sekarang",
+    "urutan": 6,
+    "aktif": true
+  }
+},
+{
+  "model": "api.pengurus",
+  "pk": 7,
+  "fields": {
+    "nama": "Siti Rohmatun",
+    "jabatan": "Tata Usaha",
+    "kategori": "pendidik",
+    "periode": "TMT 2023–Sekarang",
+    "urutan": 7,
+    "aktif": true
+  }
+},
+{
+  "model": "api.layanan",
+  "pk": 1,
+  "fields": {
+    "nama": "Taman Kanak-Kanak (TK)",
+    "slug": "taman-kanak-kanak",
+    "kategori": "program",
+    "rentang_usia": "Kelompok A (4–5 tahun) & Kelompok B (5–6 tahun)",
+    "jadwal": "Reguler 07.30–11.30 WIB / Fullday 07.30–15.00 WIB",
+    "ringkasan": "Layanan pendidikan jenjang TK yang terbagi menjadi Kelompok A dan Kelompok B.",
+    "deskripsi": "Program Taman Kanak-Kanak (TK) PAUD 'Aisyiyah Pabelan melayani peserta didik Kelompok A (usia 4–5 tahun) dan Kelompok B (usia 5–6 tahun) dengan pembelajaran berbasis nilai keislaman dan kesiapan menuju jenjang sekolah dasar.",
+    "foto": "layanan/layanan_tk_ruang_kelas.jpg",
+    "urutan": 1,
+    "aktif": true
+  }
+},
+{
+  "model": "api.layanan",
+  "pk": 2,
+  "fields": {
+    "nama": "Kelompok Bermain (KB)",
+    "slug": "kelompok-bermain",
+    "kategori": "program",
+    "rentang_usia": "Usia 3–4 tahun",
+    "jadwal": "Reguler 07.30–11.30 WIB / Fullday 07.30–15.00 WIB",
+    "ringkasan": "Layanan pendidikan anak usia dini melalui kegiatan bermain yang terarah.",
+    "deskripsi": "Program Kelompok Bermain (KB) diperuntukkan bagi anak usia 3–4 tahun untuk mendukung tumbuh kembang motorik, sosial, bahasa, dan pembiasaan karakter sejak dini.",
+    "foto": "layanan/layanan_kb_pojok_baca.jpg",
+    "urutan": 2,
+    "aktif": true
+  }
+},
+{
+  "model": "api.layanan",
+  "pk": 3,
+  "fields": {
+    "nama": "Taman Penitipan Anak (TPA)",
+    "slug": "taman-penitipan-anak",
+    "kategori": "program",
+    "rentang_usia": "Anak usia dini",
+    "jadwal": "07.30–15.00 WIB",
+    "ringkasan": "Layanan pengasuhan dan pendampingan anak usia dini di lingkungan sekolah.",
+    "deskripsi": "Program Taman Penitipan Anak (TPA) menyediakan pengasuhan dan pendampingan harian yang aman serta terpadu dengan lingkungan PAUD 'Aisyiyah Pabelan.",
+    "foto": "layanan/layanan_reguler_fullday_gedung.jpg",
+    "urutan": 3,
+    "aktif": true
+  }
+},
+{
+  "model": "api.layanan",
+  "pk": 4,
+  "fields": {
+    "nama": "Kelas Reguler",
+    "slug": "kelas-reguler",
+    "kategori": "kelas",
+    "rentang_usia": "KB & TK",
+    "jadwal": "07.30–11.30 WIB",
+    "ringkasan": "Pilihan jam belajar pagi hingga menjelang siang hari.",
+    "deskripsi": "Kelas Reguler berlangsung mulai pukul 07.30 hingga 11.30 WIB bagi peserta didik yang mengikuti kegiatan belajar harian di sekolah.",
+    "foto": "layanan/layanan_reguler_fullday_gedung_ER0oU7w.jpg",
+    "urutan": 4,
+    "aktif": true
+  }
+},
+{
+  "model": "api.layanan",
+  "pk": 5,
+  "fields": {
+    "nama": "Kelas Fullday",
+    "slug": "kelas-fullday",
+    "kategori": "kelas",
+    "rentang_usia": "KB & TK",
+    "jadwal": "07.30–15.00 WIB",
+    "ringkasan": "Pilihan jam belajar hingga sore hari, diikuti 10 siswa aktif.",
+    "deskripsi": "Kelas Fullday berlangsung mulai pukul 07.30 hingga 15.00 WIB untuk mendukung orang tua yang membutuhkan pendampingan belajar dan pengasuhan anak hingga sore hari. Saat ini kelas fullday diikuti oleh 10 siswa.",
+    "foto": "layanan/layanan_reguler_fullday_gedung_BArAnDv.jpg",
+    "urutan": 5,
+    "aktif": true
+  }
+},
+{
+  "model": "api.layanan",
+  "pk": 6,
+  "fields": {
+    "nama": "Tapak Suci",
+    "slug": "ekstrakurikuler-tapak-suci",
+    "kategori": "ekstrakurikuler",
+    "rentang_usia": "Peserta didik PAUD 'Aisyiyah Pabelan",
+    "jadwal": "Sesuai jadwal kegiatan sekolah",
+    "ringkasan": "Kegiatan ekstrakurikuler bela diri Tapak Suci untuk melatih ketangkasan.",
+    "deskripsi": "Ekstrakurikuler Tapak Suci melatih gerak motorik kasar, kedisiplinan, dan kepercayaan diri peserta didik sesuai tahapan usia dini.",
+    "foto": "",
+    "urutan": 6,
+    "aktif": true
+  }
+},
+{
+  "model": "api.layanan",
+  "pk": 7,
+  "fields": {
+    "nama": "Tahfidz",
+    "slug": "ekstrakurikuler-tahfidz",
+    "kategori": "ekstrakurikuler",
+    "rentang_usia": "Peserta didik PAUD 'Aisyiyah Pabelan",
+    "jadwal": "Sesuai jadwal kegiatan sekolah",
+    "ringkasan": "Pembiasaan hafalan surat-surat pendek dan doa harian anak.",
+    "deskripsi": "Ekstrakurikuler Tahfidz membimbing peserta didik mengenal dan menghafal surat-surat pendek Al-Qur'an dengan metode yang ramah anak.",
+    "foto": "",
+    "urutan": 7,
+    "aktif": true
+  }
+},
+{
+  "model": "api.layanan",
+  "pk": 8,
+  "fields": {
+    "nama": "Drumband",
+    "slug": "ekstrakurikuler-drumband",
+    "kategori": "ekstrakurikuler",
+    "rentang_usia": "Peserta didik PAUD 'Aisyiyah Pabelan",
+    "jadwal": "Sesuai jadwal kegiatan sekolah",
+    "ringkasan": "Kegiatan ekstrakurikuler drumband untuk melatih irama dan kekompakan.",
+    "deskripsi": "Ekstrakurikuler Drumband mengembangkan kepekaan ritme, koordinasi gerak, serta kerja sama tim antarpeserta didik.",
+    "foto": "",
+    "urutan": 8,
+    "aktif": true
+  }
+},
+{
+  "model": "api.tautanterkait",
+  "pk": 1,
+  "fields": {
+    "nama": "Pimpinan Pusat 'Aisyiyah",
+    "url": "https://aisyiyah.or.id/",
+    "deskripsi": "Portal resmi Pimpinan Pusat 'Aisyiyah.",
+    "urutan": 1,
+    "aktif": true
+  }
+},
+{
+  "model": "api.tautanterkait",
+  "pk": 2,
+  "fields": {
+    "nama": "Pimpinan Pusat Muhammadiyah",
+    "url": "https://muhammadiyah.or.id/",
+    "deskripsi": "Portal resmi Persyarikatan Muhammadiyah.",
+    "urutan": 2,
+    "aktif": true
+  }
+},
+{
+  "model": "api.tautanterkait",
+  "pk": 3,
+  "fields": {
+    "nama": "Suara Muhammadiyah",
+    "url": "https://suaramuhammadiyah.id/",
+    "deskripsi": "Media resmi informasi dan dakwah Persyarikatan Muhammadiyah.",
+    "urutan": 3,
+    "aktif": true
+  }
+},
+{
+  "model": "api.berita",
+  "pk": 1,
+  "fields": {
+    "judul": "Kegiatan Bermain Sambil Belajar di Kelompok Bermain (KB)",
+    "slug": "pembelajaran-bermain-kelompok-bermain",
+    "ringkasan": "Peserta didik Kelompok Bermain mengikuti aktivitas motorik, bahasa, dan pengenalan pojok baca yang menyenangkan.",
+    "isi": "Peserta didik Kelompok Bermain (KB) PAUD 'Aisyiyah Pabelan melaksanakan kegiatan belajar berbasis bermain di area pojok baca dan ruang kelas. Aktivitas ini dirancang untuk melatih kemampuan motorik halus, keberanian berkomunikasi, serta pembiasaan karakter sejak usia 3–4 tahun.\n\nCatatan: Teks ini merupakan data contoh untuk pengujian tampilan berita dan dapat diperbarui melalui Django Admin.",
+    "gambar": "berita/layanan_kb_pojok_baca.jpg",
+    "status": "terbit",
+    "tanggal_terbit": "2026-12-12T01:30:00Z",
+    "dibuat_pada": "2026-12-18T03:58:56.144Z",
+    "diperbarui_pada": "2026-12-18T03:58:56.174Z"
+  }
+},
+{
+  "model": "api.berita",
+  "pk": 2,
+  "fields": {
+    "judul": "Latihan Rutin Ekstrakurikuler Tapak Suci",
+    "slug": "latihan-rutin-tapak-suci",
+    "ringkasan": "Melatih ketangkasan, kedisiplinan, dan kepercayaan diri anak melalui gerakan dasar Tapak Suci.",
+    "isi": "Kegiatan ekstrakurikuler Tapak Suci dilaksanakan sesuai jadwal sekolah dengan pendampingan yang menyesuaikan tahapan usia dini. Anak-anak berlatih gerak motorik kasar, keseimbangan, serta sikap disiplin bersama teman sebaya.\n\nCatatan: Teks ini merupakan data contoh untuk pengujian tampilan berita.",
+    "gambar": "",
+    "status": "terbit",
+    "tanggal_terbit": "2026-12-08T02:00:00Z",
+    "dibuat_pada": "2026-12-18T03:58:56.180Z",
+    "diperbarui_pada": "2026-12-18T03:58:56.180Z"
+  }
+},
+{
+  "model": "api.berita",
+  "pk": 3,
+  "fields": {
+    "judul": "Pembiasaan Tahfidz Surat-Surat Pendek dan Doa Harian",
+    "slug": "kegiatan-tahfidz-surat-pendek",
+    "ringkasan": "Mengenalkan hafalan surat pendek Al-Qur'an dan doa sehari-hari dengan metode ramah anak.",
+    "isi": "Melalui program ekstrakurikuler Tahfidz, peserta didik PAUD 'Aisyiyah Pabelan dibiasakan mengenal dan melafalkan surat-surat pendek serta doa harian secara bertahap. Metode pengulangan yang ringan membantu anak menikmati suasana belajar berbasis nilai keislaman.\n\nCatatan: Teks ini merupakan data contoh untuk pengujian tampilan berita.",
+    "gambar": "berita/hero_gedung_depan.jpg",
+    "status": "terbit",
+    "tanggal_terbit": "2026-12-03T01:00:00Z",
+    "dibuat_pada": "2026-12-18T03:58:56.189Z",
+    "diperbarui_pada": "2026-12-18T03:58:56.214Z"
+  }
+},
+{
+  "model": "api.berita",
+  "pk": 4,
+  "fields": {
+    "judul": "Latihan Drumband Melatih Irama dan Kekompakan Anak",
+    "slug": "latihan-drumband-persiapan-tampil",
+    "ringkasan": "Ekstrakurikuler drumband mengembangkan kepekaan ritme, koordinasi gerak, dan kerja sama tim.",
+    "isi": "Peserta didik mengikuti latihan drumband dengan antusias untuk mengenali pola irama sederhana dan kekompakan barisan. Kegiatan ini menjadi sarana melatih konsentrasi sekaligus menumbuhkan rasa percaya diri saat tampil bersama.\n\nCatatan: Teks ini merupakan data contoh untuk pengujian tampilan berita.",
+    "gambar": "",
+    "status": "terbit",
+    "tanggal_terbit": "2026-11-27T03:00:00Z",
+    "dibuat_pada": "2026-12-18T03:58:56.225Z",
+    "diperbarui_pada": "2026-12-18T03:58:56.225Z"
+  }
+},
+{
+  "model": "api.berita",
+  "pk": 5,
+  "fields": {
+    "judul": "Aktivitas Pembelajaran Kelompok A dan B Taman Kanak-Kanak",
+    "slug": "suasana-belajar-kelompok-a-dan-b",
+    "ringkasan": "Gambaran kegiatan kelas TK dalam membangun kemandirian dan kesiapan menuju jenjang sekolah dasar.",
+    "isi": "Ruang kelas Taman Kanak-Kanak (TK) PAUD 'Aisyiyah Pabelan menjadi tempat beraktivitas peserta didik Kelompok A (4–5 tahun) dan Kelompok B (5–6 tahun). Pembelajaran mengintegrasikan pembiasaan karakter Islami, literasi awal, dan numerasi sederhana.\n\nCatatan: Teks ini merupakan data contoh untuk pengujian tampilan berita.",
+    "gambar": "berita/layanan_tk_ruang_kelas.jpg",
+    "status": "terbit",
+    "tanggal_terbit": "2026-11-21T02:30:00Z",
+    "dibuat_pada": "2026-12-18T03:58:56.237Z",
+    "diperbarui_pada": "2026-12-18T03:58:56.269Z"
+  }
+},
+{
+  "model": "api.berita",
+  "pk": 6,
+  "fields": {
+    "judul": "Pendampingan Belajar dan Pengasuhan di Kelas Fullday",
+    "slug": "aktivitas-harian-kelas-fullday",
+    "ringkasan": "Kelas Fullday melayani peserta didik pukul 07.30–15.00 WIB sebagai dukungan bagi orang tua.",
+    "isi": "Kelas Fullday PAUD 'Aisyiyah Pabelan berlangsung dari pagi hingga sore hari pukul 07.30–15.00 WIB. Program ini membantu orang tua yang membutuhkan pendampingan belajar dan pengasuhan anak yang aman dan terpadu di lingkungan sekolah.\n\nCatatan: Teks ini merupakan data contoh untuk pengujian tampilan berita.",
+    "gambar": "berita/layanan_reguler_fullday_gedung.jpg",
+    "status": "terbit",
+    "tanggal_terbit": "2026-11-15T06:00:00Z",
+    "dibuat_pada": "2026-12-18T03:58:56.278Z",
+    "diperbarui_pada": "2026-12-18T03:58:56.307Z"
+  }
+},
+{
+  "model": "api.berita",
+  "pk": 7,
+  "fields": {
+    "judul": "Informasi Layanan TPA dan Jam Operasional Sekolah",
+    "slug": "informasi-layanan-tpa-dan-jam-operasional",
+    "ringkasan": "Ringkasan jadwal Kelas Reguler, Kelas Fullday, serta layanan Taman Penitipan Anak di PAUD 'Aisyiyah Pabelan.",
+    "isi": "PAUD 'Aisyiyah Pabelan menyelenggarakan Kelas Reguler pada pukul 07.30–11.30 WIB serta Kelas Fullday dan layanan Taman Penitipan Anak (TPA) pada pukul 07.30–15.00 WIB di Jl. Mendungan RT 02 RW 05, Pabelan, Kartasura.\n\nCatatan: Teks ini merupakan data contoh untuk pengujian tampilan berita.",
+    "gambar": "berita/hero_gedung_depan_X0vxlyH.jpg",
+    "status": "terbit",
+    "tanggal_terbit": "2026-11-09T01:00:00Z",
+    "dibuat_pada": "2026-12-18T03:58:56.317Z",
+    "diperbarui_pada": "2026-12-18T03:58:56.332Z"
+  }
+},
+{
+  "model": "api.berita",
+  "pk": 8,
+  "fields": {
+    "judul": "[Draf] Pengumuman Kegiatan Akhir Semester",
+    "slug": "draf-pengumuman-kegiatan-semester",
+    "ringkasan": "Contoh berita berstatus draf untuk pengujian filter admin.",
+    "isi": "Berita ini berstatus draf sehingga tidak boleh tampil pada endpoint publik maupun halaman frontend.",
+    "gambar": "",
+    "status": "draf",
+    "tanggal_terbit": "2026-12-15T03:00:00Z",
+    "dibuat_pada": "2026-12-18T03:58:56.342Z",
+    "diperbarui_pada": "2026-12-18T03:58:56.343Z"
+  }
+},
+{
+  "model": "api.berita",
+  "pk": 9,
+  "fields": {
+    "judul": "[Terjadwal] Informasi Kegiatan Bulan Depan",
+    "slug": "pengumuman-jadwal-kegiatan-mendatang",
+    "ringkasan": "Contoh berita terjadwal dengan tanggal terbit di masa depan.",
+    "isi": "Berita ini berstatus terbit namun tanggal terbitnya diatur di masa depan sehingga belum muncul di daftar publik hingga waktunya tiba.",
+    "gambar": "",
+    "status": "terbit",
+    "tanggal_terbit": "2026-12-25T03:58:56.347Z",
+    "dibuat_pada": "2026-12-18T03:58:56.348Z",
+    "diperbarui_pada": "2026-12-18T03:58:56.348Z"
+  }
+}
+]
