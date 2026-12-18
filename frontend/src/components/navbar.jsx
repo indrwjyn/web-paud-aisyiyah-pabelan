@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Menu, Moon, Sun, X } from 'lucide-react'
+import logoMuhammadiyah from '../assets/Muhammadiyah.svg'
 
 const navItems = [
   { to: '/', label: 'Beranda', end: true },
@@ -35,21 +36,23 @@ export default function Navbar() {
     }`
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur transition-colors dark:border-slate-800 dark:bg-slate-900/95">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-700 text-sm font-bold text-white">
-            PA
-          </div>
-          <div className="leading-tight">
-            <span className="block text-sm font-bold text-slate-900 dark:text-white">
-              PAUD &apos;Aisyiyah
-            </span>
-            <span className="block text-xs text-slate-500 dark:text-slate-400">
-              Pabelan
-            </span>
-          </div>
-        </Link>
+  <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur transition-colors dark:border-slate-800 dark:bg-slate-900/95">
+    <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <Link to="/" className="flex items-center gap-2.5">
+        <img
+          src={logoMuhammadiyah}
+          alt="Logo Muhammadiyah"
+          className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain p-1"
+        />
+        <div className="leading-tight">
+          <span className="block text-sm font-bold text-slate-900 dark:text-white">
+            PAUD &apos;Aisyiyah
+          </span>
+          <span className="block text-xs text-slate-500 dark:text-slate-400">
+            Pabelan
+          </span>
+        </div>
+      </Link>
 
         {/* Navigasi Desktop */}
         <nav className="hidden items-center gap-6 md:flex">
