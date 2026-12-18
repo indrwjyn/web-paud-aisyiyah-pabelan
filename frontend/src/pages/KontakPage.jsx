@@ -63,7 +63,10 @@ export default function KontakPage() {
         const res = await fetch(`${baseUrl}/pesan/`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(form),
+          body: JSON.stringify({
+            ...form,
+            subjek: form.subjek || 'Pesan dari Website',
+        }),
         })
         if (!res.ok) {
           throw new Error('Gagal mengirim pesan. Silakan coba lagi.')
