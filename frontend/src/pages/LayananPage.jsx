@@ -54,24 +54,26 @@ export default function LayananPage() {
 
   if (loading) {
     return (
-      <section className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6 lg:px-8">
-        <p className="text-sm text-slate-500">Memuat daftar layanan &amp; program...</p>
+      <section className="mx-auto max-w-6xl bg-stone-50 px-4 py-20 text-center transition-colors dark:bg-slate-950 sm:px-6 lg:px-8">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Memuat daftar layanan &amp; program...
+        </p>
       </section>
     )
   }
 
   return (
-    <div className="bg-stone-50 pb-16">
+    <div className="bg-stone-50 pb-16 transition-colors dark:bg-slate-950">
       {/* Header Halaman */}
-      <section className="bg-brand-900 text-white">
+      <section className="bg-brand-900 text-white transition-colors dark:border-b dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-          <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-emerald-100">
+          <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-emerald-100 dark:bg-emerald-500/20 dark:text-emerald-300">
             Program Pendidikan
           </span>
           <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
             Layanan &amp; Program
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-emerald-100/90 sm:text-base">
+          <p className="mt-2 max-w-2xl text-sm text-emerald-100/90 dark:text-slate-300 sm:text-base">
             Berbagai jenjang dan pilihan kelas yang dirancang untuk tumbuh kembang anak secara optimal dan Islami.
           </p>
         </div>
@@ -79,7 +81,7 @@ export default function LayananPage() {
 
       <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
         {error && (
-          <div className="mb-8 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <div className="mb-8 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
             Data layanan belum dapat dimuat: {error}. Pastikan backend Django sedang berjalan.
           </div>
         )}
@@ -96,8 +98,8 @@ export default function LayananPage() {
                   onClick={() => setKategoriAktif(kat.key)}
                   className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                     aktif
-                      ? 'bg-brand-700 text-white shadow-sm'
-                      : 'border border-stone-200 bg-white text-slate-600 hover:border-brand-600 hover:text-brand-700'
+                      ? 'bg-brand-700 text-white shadow-sm dark:bg-emerald-600'
+                      : 'border border-stone-200 bg-white text-slate-600 hover:border-brand-600 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-emerald-500 dark:hover:text-emerald-300'
                   }`}
                 >
                   {kat.label}
@@ -109,7 +111,7 @@ export default function LayananPage() {
 
         {/* Daftar Kartu Layanan */}
         {layananTersaring.length === 0 ? (
-          <div className="rounded-xl border border-stone-200 bg-white p-10 text-center text-sm text-slate-500">
+          <div className="rounded-xl border border-stone-200 bg-white p-10 text-center text-sm text-slate-500 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
             Belum ada layanan pada kategori ini.
           </div>
         ) : (
@@ -122,12 +124,12 @@ export default function LayananPage() {
               return (
                 <article
                   key={item.id || item.slug}
-                  className="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                  className="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
                 >
                   {imageUrl && (
                     <Link
                       to={detailPath}
-                      className="block h-44 w-full overflow-hidden bg-brand-50"
+                      className="block h-44 w-full overflow-hidden bg-brand-50 dark:bg-slate-800"
                     >
                       <img
                         src={imageUrl}
@@ -139,35 +141,38 @@ export default function LayananPage() {
 
                   <div className="flex flex-1 flex-col p-6">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
+                      <span className="inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-emerald-300">
                         {kategoriLabel}
                       </span>
-                      <BookOpen className="h-4 w-4 text-brand-600" />
+                      <BookOpen className="h-4 w-4 text-brand-600 dark:text-emerald-400" />
                     </div>
 
-                    <h2 className="mt-4 text-lg font-bold text-slate-900">
-                      <Link to={detailPath} className="hover:text-brand-700">
+                    <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+                      <Link
+                        to={detailPath}
+                        className="hover:text-brand-700 dark:hover:text-emerald-400"
+                      >
                         {item.nama}
                       </Link>
                     </h2>
 
-                    <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-slate-600">
+                    <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                       {item.ringkasan ||
                         item.deskripsi ||
                         'Informasi lengkap dapat ditanyakan melalui halaman kontak.'}
                     </p>
 
                     {(item.jadwal || item.rentang_usia) && (
-                      <div className="mt-4 space-y-1.5 border-t border-stone-100 pt-4 text-xs text-slate-500">
+                      <div className="mt-4 space-y-1.5 border-t border-stone-100 pt-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
                         {item.jadwal && (
                           <div className="flex items-center gap-2">
-                            <Clock className="h-3.5 w-3.5 text-brand-600" />
+                            <Clock className="h-3.5 w-3.5 text-brand-600 dark:text-emerald-400" />
                             <span>{item.jadwal}</span>
                           </div>
                         )}
                         {item.rentang_usia && (
                           <div className="flex items-center gap-2">
-                            <Users className="h-3.5 w-3.5 text-brand-600" />
+                            <Users className="h-3.5 w-3.5 text-brand-600 dark:text-emerald-400" />
                             <span>Usia: {item.rentang_usia}</span>
                           </div>
                         )}
@@ -176,7 +181,7 @@ export default function LayananPage() {
 
                     <Link
                       to={detailPath}
-                      className="mt-4 inline-flex items-center gap-1.5 border-t border-stone-100 pt-4 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                      className="mt-4 inline-flex items-center gap-1.5 border-t border-stone-100 pt-4 text-sm font-semibold text-brand-700 hover:text-brand-800 dark:border-slate-800 dark:text-emerald-400 dark:hover:text-emerald-300"
                     >
                       Lihat Detail
                       <ArrowRight className="h-4 w-4" />
@@ -189,9 +194,9 @@ export default function LayananPage() {
         )}
 
         {/* Ajakan Kontak / Pendaftaran */}
-        <section className="mt-14 rounded-2xl bg-brand-800 px-6 py-10 text-center text-white sm:px-10">
+        <section className="mt-14 rounded-2xl bg-brand-800 px-6 py-10 text-center text-white transition-colors dark:border dark:border-slate-800 dark:bg-slate-900 sm:px-10">
           <h2 className="text-2xl font-bold">Ingin mendaftarkan buah hati Anda?</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-emerald-100/90">
+          <p className="mx-auto mt-2 max-w-xl text-sm text-emerald-100/90 dark:text-slate-300">
             Hubungi kami untuk informasi biaya, jadwal pendaftaran, atau kunjungan langsung ke sekolah.
           </p>
           <Link

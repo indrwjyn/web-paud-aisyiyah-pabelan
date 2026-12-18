@@ -63,8 +63,10 @@ export default function BeritaDetailPage() {
 
   if (loading) {
     return (
-      <section className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 lg:px-8">
-        <p className="text-sm text-slate-500">Memuat detail berita...</p>
+      <section className="mx-auto max-w-4xl bg-stone-50 px-4 py-20 text-center transition-colors dark:bg-slate-950 sm:px-6 lg:px-8">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Memuat detail berita...
+        </p>
       </section>
     )
   }
@@ -72,17 +74,17 @@ export default function BeritaDetailPage() {
   if (status === 404 || (!error && !berita)) {
     return (
       <section className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6 lg:px-8">
-        <Newspaper className="mx-auto h-10 w-10 text-slate-400" />
-        <h1 className="mt-4 text-2xl font-bold text-slate-900">
+        <Newspaper className="mx-auto h-10 w-10 text-slate-400 dark:text-slate-500" />
+        <h1 className="mt-4 text-2xl font-bold text-slate-900 dark:text-white">
           Berita tidak ditemukan
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
           Berita yang Anda cari mungkin belum diterbitkan, sudah dihapus, atau
           alamat tautannya tidak sesuai.
         </p>
         <Link
           to="/berita"
-          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali ke Daftar Berita
@@ -94,13 +96,13 @@ export default function BeritaDetailPage() {
   if (error) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-800">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
           Berita belum dapat dimuat: {error}. Pastikan backend Django sedang
           berjalan.
         </div>
         <Link
           to="/berita"
-          className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-800"
+          className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-800 dark:text-emerald-400 dark:hover:text-emerald-300"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali ke Daftar Berita
@@ -117,23 +119,23 @@ export default function BeritaDetailPage() {
     .filter(Boolean)
 
   return (
-    <div className="bg-stone-50 pb-16">
-      <section className="bg-brand-900 text-white">
+    <div className="bg-stone-50 pb-16 transition-colors dark:bg-slate-950">
+      <section className="bg-brand-900 text-white transition-colors dark:border-b dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
           <Link
             to="/berita"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-100 hover:text-white"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-100 hover:text-white dark:text-slate-300 dark:hover:text-emerald-300"
           >
             <ArrowLeft className="h-4 w-4" />
             Kembali ke Berita &amp; Kegiatan
           </Link>
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-emerald-100">
+            <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-emerald-100 dark:bg-emerald-500/20 dark:text-emerald-300">
               Berita &amp; Kegiatan
             </span>
             {tanggal && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-emerald-100/90">
+              <span className="inline-flex items-center gap-1.5 text-xs text-emerald-100/90 dark:text-slate-300">
                 <Calendar className="h-3.5 w-3.5" />
                 <time dateTime={berita.tanggal_terbit}>{tanggal}</time>
               </span>
@@ -147,9 +149,9 @@ export default function BeritaDetailPage() {
       </section>
 
       <article className="mx-auto max-w-4xl px-4 pt-8 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-colors dark:border-slate-800 dark:bg-slate-900">
           {imageUrl && (
-            <div className="bg-brand-50">
+            <div className="bg-brand-50 dark:bg-slate-800">
               <img
                 src={imageUrl}
                 alt={berita.judul}
@@ -160,12 +162,12 @@ export default function BeritaDetailPage() {
 
           <div className="p-6 sm:p-10">
             {berita.ringkasan && (
-              <p className="border-l-4 border-brand-600 pl-4 text-base font-medium leading-relaxed text-slate-700">
+              <p className="border-l-4 border-brand-600 pl-4 text-base font-medium leading-relaxed text-slate-700 dark:border-emerald-500 dark:text-slate-200">
                 {berita.ringkasan}
               </p>
             )}
 
-            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+            <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
               {paragraf.length > 0 ? (
                 paragraf.map((teks, index) => (
                   <p key={index} className="whitespace-pre-line">
@@ -177,10 +179,10 @@ export default function BeritaDetailPage() {
               )}
             </div>
 
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-6">
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-6 dark:border-slate-800">
               <Link
                 to="/berita"
-                className="inline-flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-brand-600 hover:text-brand-700"
+                className="inline-flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-brand-600 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500 dark:hover:text-emerald-300"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Semua Berita
