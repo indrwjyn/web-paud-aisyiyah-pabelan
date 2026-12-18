@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, BookOpen, Clock, Users } from 'lucide-react'
-import { api } from '../lib/api'
+import { api, resolveMediaUrl } from '../lib/api'
 
 export default function LayananPage() {
   const [layanan, setLayanan] = useState([])
@@ -32,12 +32,17 @@ export default function LayananPage() {
   }, [])
 
   const daftarKategori = useMemo(() => {
-    const unik = new Set(
-      layanan
-        .map((item) => (item.kategori || '').toLowerCase())
-        .filter(Boolean)
-    )
-    return ['semua', ...Array.from(unik)]
+    const map = new Map()
+    layanan.forEach((item) => {
+      const key = (item.kategori || '').toLowerCase()
+      if (key && !map.has(key)) {
+        map.set(key, item.kategori_label || item.kategori)
+      }
+    })
+    return [
+      { key: 'semua', label: 'Semua' },
+      ...Array.from(map.entries()).map(([key, label]) => ({ key, label })),
+    ]
   }, [layanan])
 
   const layananTersaring = useMemo(() => {
@@ -83,19 +88,19 @@ export default function LayananPage() {
         {daftarKategori.length > 1 && (
           <div className="mb-8 flex flex-wrap gap-2">
             {daftarKategori.map((kat) => {
-              const aktif = kategoriAktif === kat
+              const aktif = kategoriAktif === kat.key
               return (
                 <button
-                  key={kat}
+                  key={kat.key}
                   type="button"
-                  onClick={() => setKategoriAktif(kat)}
-                  className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize transition-colors ${
+                  onClick={() => setKategoriAktif(kat.key)}
+                  className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                     aktif
                       ? 'bg-brand-700 text-white shadow-sm'
                       : 'border border-stone-200 bg-white text-slate-600 hover:border-brand-600 hover:text-brand-700'
                   }`}
                 >
-                  {kat}
+                  {kat.label}
                 </button>
               )
             })}
@@ -109,44 +114,77 @@ export default function LayananPage() {
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {layananTersaring.map((item) => (
-              <article
-                key={item.id || item.slug}
-                className="flex flex-col rounded-xl border border-stone-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold capitalize text-brand-700">
-                    {item.kategori || 'Program'}
-                  </span>
-                  <BookOpen className="h-4 w-4 text-brand-600" />
-                </div>
+            {layananTersaring.map((item) => {
+              const imageUrl = resolveMediaUrl(item.foto)
+              const detailPath = `/layanan/${encodeURIComponent(item.slug)}`
+              const kategoriLabel = item.kategori_label || item.kategori || 'Program'
 
-                <h2 className="mt-4 text-lg font-bold text-slate-900">
-                  {item.nama}
-                </h2>
+              return (
+                <article
+                  key={item.id || item.slug}
+                  className="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                >
+                  {imageUrl && (
+                    <Link
+                      to={detailPath}
+                      className="block h-44 w-full overflow-hidden bg-brand-50"
+                    >
+                      <img
+                        src={imageUrl}
+                        alt={item.nama}
+                        className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                      />
+                    </Link>
+                  )}
 
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
-                  {item.deskripsi || item.ringkasan || 'Informasi lengkap dapat ditanyakan melalui halaman kontak.'}
-                </p>
+                  <div className="flex flex-1 flex-col p-6">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
+                        {kategoriLabel}
+                      </span>
+                      <BookOpen className="h-4 w-4 text-brand-600" />
+                    </div>
 
-                {(item.jadwal || item.usia_sasaran || item.kuota) && (
-                  <div className="mt-4 space-y-1.5 border-t border-stone-100 pt-4 text-xs text-slate-500">
-                    {item.jadwal && (
-                      <div className="flex items-center gap-2">
-                        <Clock className="h-3.5 w-3.5 text-brand-600" />
-                        <span>{item.jadwal}</span>
+                    <h2 className="mt-4 text-lg font-bold text-slate-900">
+                      <Link to={detailPath} className="hover:text-brand-700">
+                        {item.nama}
+                      </Link>
+                    </h2>
+
+                    <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-slate-600">
+                      {item.ringkasan ||
+                        item.deskripsi ||
+                        'Informasi lengkap dapat ditanyakan melalui halaman kontak.'}
+                    </p>
+
+                    {(item.jadwal || item.rentang_usia) && (
+                      <div className="mt-4 space-y-1.5 border-t border-stone-100 pt-4 text-xs text-slate-500">
+                        {item.jadwal && (
+                          <div className="flex items-center gap-2">
+                            <Clock className="h-3.5 w-3.5 text-brand-600" />
+                            <span>{item.jadwal}</span>
+                          </div>
+                        )}
+                        {item.rentang_usia && (
+                          <div className="flex items-center gap-2">
+                            <Users className="h-3.5 w-3.5 text-brand-600" />
+                            <span>Usia: {item.rentang_usia}</span>
+                          </div>
+                        )}
                       </div>
                     )}
-                    {item.usia_sasaran && (
-                      <div className="flex items-center gap-2">
-                        <Users className="h-3.5 w-3.5 text-brand-600" />
-                        <span>Usia: {item.usia_sasaran}</span>
-                      </div>
-                    )}
+
+                    <Link
+                      to={detailPath}
+                      className="mt-4 inline-flex items-center gap-1.5 border-t border-stone-100 pt-4 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                    >
+                      Lihat Detail
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
                   </div>
-                )}
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
         )}
 
