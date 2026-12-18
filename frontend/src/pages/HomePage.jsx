@@ -105,37 +105,52 @@ export default function HomePage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-          <div className="max-w-2xl">
-            <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide text-emerald-100">
-              {profil?.organisasi_induk || "'Aisyiyah Ranting Pabelan"}
-            </span>
-            <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-5xl">
-              {profil?.nama || "PAUD 'Aisyiyah Pabelan"}
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-emerald-50/90 sm:text-lg">
-              {profil?.tagline ||
-                'Mewujudkan generasi yang cerdas, ceria, mandiri, dan berakhlak mulia sesuai nilai Islam.'}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/layanan"
-                className="inline-flex items-center gap-2 rounded-lg bg-accent-500 px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-accent-600"
-              >
-                Lihat Layanan &amp; Program
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/kontak"
-                className="inline-flex items-center rounded-lg border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
-              >
-                Hubungi Kami
-              </Link>
+      {(() => {
+        const heroImageUrl = resolveMediaUrl(profil?.foto_hero)
+        return (
+          <section className="relative overflow-hidden bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white">
+            {heroImageUrl && (
+              <>
+                <img
+                  src={heroImageUrl}
+                  alt={profil?.nama || "PAUD 'Aisyiyah Pabelan"}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-brand-900/90 via-brand-800/80 to-brand-900/50" />
+              </>
+            )}
+            <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+              <div className="max-w-2xl">
+                <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide text-emerald-100">
+                  {profil?.organisasi_induk || "'Aisyiyah Ranting Pabelan"}
+                </span>
+                <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-5xl">
+                  {profil?.nama || "PAUD 'Aisyiyah Pabelan"}
+                </h1>
+                <p className="mt-4 text-base leading-relaxed text-emerald-50/90 sm:text-lg">
+                  {profil?.tagline ||
+                    'Mewujudkan generasi yang cerdas, ceria, mandiri, dan berakhlak mulia sesuai nilai Islam.'}
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Link
+                    to="/layanan"
+                    className="inline-flex items-center gap-2 rounded-lg bg-accent-500 px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-accent-600"
+                  >
+                    Lihat Layanan &amp; Program
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    to="/kontak"
+                    className="inline-flex items-center rounded-lg border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+                  >
+                    Hubungi Kami
+                  </Link>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        )
+      })()}
 
       {error && (
         <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
