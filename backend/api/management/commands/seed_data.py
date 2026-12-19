@@ -21,17 +21,17 @@ PROFIL_DATA = {
         "Lembaga ini menyelenggarakan layanan Taman Kanak-Kanak (TK), Kelompok Bermain (KB), "
         "dan Taman Penitipan Anak (TPA) dengan pilihan kelas reguler maupun fullday."
     ),
-    "sejarah": "",
-    "visi": "",
-    "misi": "",
-    "tujuan": "",
+    "sejarah": "Taman Kanak-Kanak 'Aisyiyah Pabelan awalnya didirikan dengan nama Taman Kanak-Kanak Al-Manar pada tanggal 1 Oktober 1982 oleh tokoh agama setempat (H. Nurhadi, H. Iskiyat, dan H. Qomaroni). Pada awal berdiri (1982-1984), kegiatan belajar menumpang di rumah Bp. Rosidi dengan 25 murid, 2 guru, dan 1 ruang belajar.\n\nPada tahun 1985, seiring bertambahnya jumlah murid menjadi 65 anak dan 3 guru, didirikan gedung baru di depan Masjid Al-Manar. Selanjutnya, pada tanggal 29 September 1986, lembaga ini resmi berubah nama menjadi TK BA 'Aisyiyah Pabelan yang diresmikan oleh Kepala Cabang Dinas Kartasura (Alm. Bp. Drs. Supardi) dan resmi mengikuti kurikulum DIKNAS.\n\nPada tahun 1989, atas kerja sama Pimpinan Ranting 'Aisyiyah Pabelan (Ibu Sutomo) dan Kepala SD Negeri Pabelan 03 (Ibu Sartini) dengan persetujuan Kepala Desa Pabelan, dibangun gedung berlantai II di atas Tanah Kas Desa seluas +-300 m2 yang berada satu lokasi dengan SD Negeri Pabelan 03 dan ditempati hingga saat ini. Pada tahun 2000 lembaga ini mengajukan izin operasional resmi ke DIKNAS, serta telah terakreditasi sebanyak 3 kali (termasuk nilai A pada 2005 dan B pada 2019).",
+    "visi": "Meningkatkan mutu pendidikan untuk tetap mampu berdaya saing dan memberikan layanan prima kepada masyarakat, serta membentuk generasi Qur'ani yang beriman, bertaqwa, mandiri, dan berakhlak mulia berdasarkan Al-Qur'an dan As-Sunnah.",
+    "misi": "Mendidik anak-anak kepada pendidikan Islami sesuai prinsip pemahaman Islam dalam Muhammadiyah berdasarkan Al-Qur'an dan As-Sunnah secara murni dan konsekuen dengan wawasan kebangsaan secara profesional.\n\nMewujudkan kemandirian penyelenggara dan pengelola lembaga melalui sumber daya manusia yang handal, kemampuan finansial yang kuat, serta sarana prasarana yang kompetitif.\n\nMeningkatkan mutu proses Kegiatan Belajar Mengajar (KBM) dengan guru berkualitas, kepemimpinan yang baik, serta lingkungan fisik sekolah yang kondusif.\n\nMenunjukkan kepedulian dan tanggung jawab sosial terhadap lingkungan masyarakat sekitar melalui program subsidi silang bagi masyarakat yang kurang mampu.",
+    "tujuan": "Mengemban amanah Allah SWT dalam membantu mempersiapkan anak didik usia dini menjadi insan yang bertaqwa dan mandiri.\nTurut mencerdaskan tunas bangsa.\nMenyiapkan dan membentuk generasi Qur'ani yang beriman, bertaqwa, serta mengamalkan ajaran Islam berdasarkan Al-Qur'an dan As-Sunnah dalam segala aspek kehidupan.",
     "alamat": (
         "Jl. Mendungan RT 02 RW 05, Kelurahan Pabelan, "
         "Kecamatan Kartasura, Kabupaten Sukoharjo, Jawa Tengah 57162"
     ),
     "telepon": "0858-4240-8677 / (0271) 7089283",
     "email": "",
-    "jam_operasional": "Kelas Reguler: 07.30–11.30 WIB | Kelas Fullday: 07.30–15.00 WIB",
+    "jam_operasional": "Kelas Reguler: 07.30-11.30 WIB | Kelas Fullday: 07.30-15.00 WIB",
     "jumlah_peserta_didik": 20,
     "jumlah_guru": 3,
     "jumlah_rombel": 3,
@@ -242,7 +242,6 @@ BERITA_DATA = [
             "kegiatan belajar berbasis bermain di area pojok baca dan ruang kelas. "
             "Aktivitas ini dirancang untuk melatih kemampuan motorik halus, keberanian "
             "berkomunikasi, serta pembiasaan karakter sejak usia 3–4 tahun.\n\n"
-            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita "
             "dan dapat diperbarui melalui Django Admin."
         ),
         "status": Berita.Status.TERBIT,
@@ -260,7 +259,6 @@ BERITA_DATA = [
             "Kegiatan ekstrakurikuler Tapak Suci dilaksanakan sesuai jadwal sekolah "
             "dengan pendampingan yang menyesuaikan tahapan usia dini. Anak-anak berlatih "
             "gerak motorik kasar, keseimbangan, serta sikap disiplin bersama teman sebaya.\n\n"
-            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita."
         ),
         "status": Berita.Status.TERBIT,
         "tanggal_terbit": datetime(2026, 12, 8, 9, 0),
@@ -278,7 +276,6 @@ BERITA_DATA = [
             "dibiasakan mengenal dan melafalkan surat-surat pendek serta doa harian secara "
             "bertahap. Metode pengulangan yang ringan membantu anak menikmati suasana belajar "
             "berbasis nilai keislaman.\n\n"
-            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita."
         ),
         "status": Berita.Status.TERBIT,
         "tanggal_terbit": datetime(2026, 12, 3, 8, 0),
@@ -296,7 +293,6 @@ BERITA_DATA = [
             "pola irama sederhana dan kekompakan barisan. Kegiatan ini menjadi sarana "
             "melatih konsentrasi sekaligus menumbuhkan rasa percaya diri saat tampil "
             "bersama.\n\n"
-            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita."
         ),
         "status": Berita.Status.TERBIT,
         "tanggal_terbit": datetime(2026, 11, 27, 10, 0),
@@ -314,7 +310,6 @@ BERITA_DATA = [
             "beraktivitas peserta didik Kelompok A (4–5 tahun) dan Kelompok B (5–6 tahun). "
             "Pembelajaran mengintegrasikan pembiasaan karakter Islami, literasi awal, "
             "dan numerasi sederhana.\n\n"
-            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita."
         ),
         "status": Berita.Status.TERBIT,
         "tanggal_terbit": datetime(2026, 11, 21, 9, 30),
@@ -332,7 +327,6 @@ BERITA_DATA = [
             "pukul 07.30–15.00 WIB. Program ini membantu orang tua yang membutuhkan "
             "pendampingan belajar dan pengasuhan anak yang aman dan terpadu di lingkungan "
             "sekolah.\n\n"
-            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita."
         ),
         "status": Berita.Status.TERBIT,
         "tanggal_terbit": datetime(2026, 11, 15, 13, 0),
@@ -349,7 +343,6 @@ BERITA_DATA = [
             "PAUD 'Aisyiyah Pabelan menyelenggarakan Kelas Reguler pada pukul 07.30–11.30 WIB "
             "serta Kelas Fullday dan layanan Taman Penitipan Anak (TPA) pada pukul "
             "07.30–15.00 WIB di Jl. Mendungan RT 02 RW 05, Pabelan, Kartasura.\n\n"
-            "Catatan: Teks ini merupakan data contoh untuk pengujian tampilan berita."
         ),
         "status": Berita.Status.TERBIT,
         "tanggal_terbit": datetime(2026, 11, 9, 8, 0),
@@ -358,7 +351,7 @@ BERITA_DATA = [
     {
         "slug": "draf-pengumuman-kegiatan-semester",
         "judul": "[Draf] Pengumuman Kegiatan Akhir Semester",
-        "ringkasan": "Contoh berita berstatus draf untuk pengujian filter admin.",
+        "ringkasan": "Berita berstatus draf untuk pengujian filter admin.",
         "isi": (
             "Berita ini berstatus draf sehingga tidak boleh tampil pada endpoint "
             "publik maupun halaman frontend."
@@ -370,7 +363,7 @@ BERITA_DATA = [
     {
         "slug": "pengumuman-jadwal-kegiatan-mendatang",
         "judul": "[Terjadwal] Informasi Kegiatan Bulan Depan",
-        "ringkasan": "Contoh berita terjadwal dengan tanggal terbit di masa depan.",
+        "ringkasan": "Berita terjadwal dengan tanggal terbit di masa depan.",
         "isi": (
             "Berita ini berstatus terbit namun tanggal terbitnya diatur di masa depan "
             "sehingga belum muncul di daftar publik hingga waktunya tiba."

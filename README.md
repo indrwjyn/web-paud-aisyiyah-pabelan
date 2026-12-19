@@ -72,11 +72,11 @@ flowchart TB
 2. Salin `.env.example` menjadi `.env`, pastikan `DJANGO_DEBUG=True` (atau isi `DJANGO_SECRET_KEY`).
 3. Jalankan `docker compose up --build`.
 4. Jalankan migrasi dan isi data awal (jika database masih kosong):
-   - `docker compose exec backend .venv/bin/python manage.py migrate`
-   - `docker compose exec backend .venv/bin/python manage.py seed_data`
-   - `docker compose exec backend .venv/bin/python manage.py createsuperuser`
+   - `docker compose exec api python manage.py migrate`
+   - `docker compose exec api python manage.py seed_data`
+   - `docker compose exec api python manage.py createsuperuser`
 5. Akses lokal:
-   - Frontend: `http://localhost:5173`
+   - Frontend: `http://localhost:3000`
    - Backend API: `http://localhost:8000/api/`
    - Dokumentasi API (Swagger): `http://localhost:8000/api/docs/`
    - Django Admin: `http://localhost:8000/admin/`
@@ -152,3 +152,8 @@ Seluruh kredensial dan konfigurasi sensitif disimpan di environment variable pla
 - **Aset & Favicon:** `hero_gedung_depan.jpg` (`200`), `layanan_kb_pojok_baca.jpg` (`200`), `Muhammadiyah-BsWA4rJZ.svg` (`304`), dan favicon `/favicon.svg` (commit `0c3ec3c`) terkonfirmasi tampil di `https://paud.indraw.my.id`.
 - **Alur end-to-end:** Semua halaman publik, pengiriman formulir kontak, dan pengecekan pesan di Django Admin telah diuji berjalan normal.
 - **Output build frontend (`vite v8.4.4`, 2248 modules, 944 ms):** `dist/index.html` (`0.53 kB`), `dist/assets/index-pQrz2w7k.css` (`37.78 kB`), `dist/assets/index-MnIIjs2b.js` (`328.37 kB`), `dist/assets/Muhammadiyah-BsWA4rJZ.svg` (`70.25 kB`).
+
+### CI/CD & Keamanan Autentikasi (JWT)
+- **GitHub Actions CI:** Workflow .github/workflows/ci.yml menjalankan ackend-test dan rontend-build pada push/PR.
+- **Penyimpanan token & risiko XSS:** Simpan access/refresh token secara hati-hati (hindari eksposur sensitif di log/URL; jika memakai memory/storage di SPA, pastikan sanitasi konten agar meminimalkan risiko XSS).
+- **Token kedaluwarsa:** Tangani respons 401 dengan alur refresh token otomatis (jika tersedia) atau bersihkan sesi dan arahkan pengguna kembali ke halaman masuk (/masuk).
