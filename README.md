@@ -31,6 +31,19 @@ Seluruh branch remote sudah tergabung ke `main` (`git branch -r --no-merged main
 | Raden Bagus Indra Wijaya Nugraha (`indrwjyn`) | Setup backend/frontend (`origin/setup/backend-init`, `origin/setup/frontend-init`), backend core & pengujian (`origin/feat/backend-config`, `origin/feat/models-profil-layanan`, `origin/feat/django-admin`, `origin/feat/seed-data`, `origin/feat/api-publik`, `origin/test/backend-api`), halaman publik frontend (`origin/feat/frontend-layout`, `origin/feat/frontend-beranda`, `origin/feat/frontend-profil`, `origin/feat/frontend-layanan`, `origin/feat/frontend-kontak`), favicon logo Muhammadiyah (`0c3ec3c`), konfigurasi Docker lokal, serta deployment produksi, domain IDwebhost, dan DNS Cloudflare |
 | Muhammad Afif Haravi (`afif-510`) | API & admin berita, seed berita, halaman berita, dan detail layanan (`origin/afif/api-berita`, `origin/afif/berita-admin`, `origin/afif/detail-layanan`, `origin/afif/frontend-berita`, `origin/afif/seed-berita`) |
 
+## Domain & Konfigurasi DNS
+- **Nama Domain:** `indraw.my.id`
+- **Registrar (Resmi PANDI):** IDwebhost
+- **Periode Registrasi:** 1 Tahun (18/12/2026 – 18/12/2027)
+- **Pengelola DNS Aktif:** Cloudflare (plan Free; nameserver diarahkan ke Cloudflare, menu Kelola DNS IDwebhost tidak aktif)
+
+| Tipe | Name | Content / Target | Proxy Status | TTL | Fungsi |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| CNAME | `paud` (`paud.indraw.my.id`) | `f687701fa91ebd59.vercel-dns-017.com` | DNS only | Auto | Subdomain frontend produksi (Vercel) |
+| CNAME | `@` (`indraw.my.id`) | `f687701fa91ebd59.vercel-dns-017.com` | DNS only | Auto | Domain utama (Vercel, dibiarkan aktif) |
+| CNAME | `api` (`api.indraw.my.id`) | `ou27hgl4.up.railway.app` | DNS only | Auto | Subdomain backend API (Railway) |
+| TXT | `_railway-verify.api` (`_railway-verify.api.indraw.my.id`) | `railway-verify=718b78d5eedcdeba9a4c3c1bd999a781ca0daef824c8` | DNS only | Auto | Verifikasi kepemilikan domain Railway |
+
 ## Arsitektur Sistem
 
 ```mermaid
