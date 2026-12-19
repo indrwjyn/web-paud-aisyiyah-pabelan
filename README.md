@@ -9,50 +9,44 @@
 | 2 | Muhammad Afif Haravi | L200240018 | `afif-510` |
 
 ## Objek yang Dipilih & Sumber Data
-- **Nama:** PAUD 'Aisyiyah Pabelan (KB & TK)
+- **Nama:** PAUD 'Aisyiyah Pabelan (TK, KB & TPA)
 - **Jenis:** AUM Pendidikan
-- **Wilayah:** Mendungan, Pabelan, Kartasura, Sukoharjo
-- **Organisasi Induk:** 'Aisyiyah Ranting Pabelan
+- **Wilayah:** Jl. Mendungan RT 02 RW 05, Kelurahan Pabelan, Kecamatan Kartasura, Kabupaten Sukoharjo, Jawa Tengah 57162
+- **Organisasi Induk:** Pimpinan Ranting 'Aisyiyah (PRA) Pabelan — PCA Kartasura, PDA Sukoharjo
 
 | Data | Sumber | Tanggal Diambil | Pemberi Izin / Lisensi |
 |---|---|---|---|
-| Profil, visi, misi, struktur pengurus, layanan | Dokumen & wawancara pihak sekolah | 09-12-2026 | [Isi nama lengkap & jabatan narasumber/pengurus] |
-| Foto gedung & kegiatan (tanpa wajah anak) | Dokumentasi langsung | 09-12-2026 / 15-12-2026 | [Isi nama lengkap & jabatan narasumber/pengurus] |
-| Logo Muhammadiyah | Wikimedia Commons (`File:Muhammadiyah.svg`) — K. H. Siradj Dahlan, vektor oleh Hibensis | - | Lisensi CC BY-SA 4.0 |
+| Profil, visi, misi, tujuan, struktur pengurus, layanan | Dokumen fisik & wawancara pihak sekolah | 09-12-2026 | Emmy Rahayu Nur R., S.Pd (Guru Kelas A) |
+| Foto gedung & kegiatan (tanpa wajah anak) | Dokumentasi langsung & papan nama sekolah | 09-12-2026 & 15-12-2026 | Emmy Rahayu Nur R., S.Pd (Guru Kelas A) |
+| Logo & favicon Muhammadiyah (`Muhammadiyah.svg`) | Wikimedia Commons (`File:Muhammadiyah.svg`) — K. H. Siradj Dahlan, vektor oleh Hibensis | - | Lisensi CC BY-SA 4.0 |
 
 ## Kode yang Dipakai Ulang dari Tugas 1
 Kode dari Tugas 1 (Kelompok PCM Gatak, repo asal: https://github.com/hanif-510/Kelompok-PCM-Framework, salinan yang dipakai: https://github.com/indrwjyn/Kelompok-Framework-PCM-Gatak) yang dipakai ulang: model `Berita`/`Agenda`/`PesanMasuk`/`TautanTerkait`, konfigurasi admin, pola seed idempotent, `settings.py` berbasis env, `backend/Dockerfile.local`, dan `docker-compose.yml`. Bagian lainnya ditulis baru.
 
-## Cara Menjalankan dengan Docker (Lokal)
-1. Clone repositori lalu masuk ke foldernya.
-2. Salin file konfigurasi lingkungan: `cp .env.example .env`, lalu pastikan `DJANGO_DEBUG=True` (atau `DJANGO_SECRET_KEY` sudah diisi agar server Django tidak menolak start).
-3. Jalankan `docker compose up --build`.
-4. Jalankan migrasi dan isi data awal (jika database masih kosong):
-   - `docker compose exec backend .venv/bin/python manage.py migrate`
-   - `docker compose exec backend .venv/bin/python manage.py seed_data`
-   - `docker compose exec backend .venv/bin/python manage.py createsuperuser`
-5. Akses aplikasi lokal:
-   - Frontend: `http://localhost:5173`
-   - Backend API: `http://localhost:8000/api/`
-   - Dokumentasi API (Swagger): `http://localhost:8000/api/docs/`
-   - Django Admin: `http://localhost:8000/admin/`
-6. **Catatan volume data:** Gunakan `docker compose down` untuk mematikan container tanpa menghapus database. Perintah `docker compose down -v` akan **menghapus seluruh volume database & media**.
+## Kontribusi Anggota (Branch Ter-merge ke `main`)
+Seluruh branch remote sudah tergabung ke `main` (`git branch -r --no-merged main` kosong):
 
-*(Pengelolaan dependensi backend menggunakan `uv` lewat `backend/pyproject.toml` dan `backend/uv.lock` dengan Python `>=3.12`, Django 6.x, DRF `>=3.17`, dan `drf-spectacular`.)*
+| Anggota | Branch / Area Kontribusi |
+|---|---|
+| Raden Bagus Indra Wijaya Nugraha (`indrwjyn`) | Setup backend/frontend (`origin/setup/backend-init`, `origin/setup/frontend-init`), backend core & pengujian (`origin/feat/backend-config`, `origin/feat/models-profil-layanan`, `origin/feat/django-admin`, `origin/feat/seed-data`, `origin/feat/api-publik`, `origin/test/backend-api`), halaman publik frontend (`origin/feat/frontend-layout`, `origin/feat/frontend-beranda`, `origin/feat/frontend-profil`, `origin/feat/frontend-layanan`, `origin/feat/frontend-kontak`), favicon logo Muhammadiyah (`0c3ec3c`), konfigurasi Docker lokal, serta deployment produksi, domain IDwebhost, dan DNS Cloudflare |
+| Muhammad Afif Haravi (`afif-510`) | API & admin berita, seed berita, halaman berita, dan detail layanan (`origin/afif/api-berita`, `origin/afif/berita-admin`, `origin/afif/detail-layanan`, `origin/afif/frontend-berita`, `origin/afif/seed-berita`) |
 
-## Autentikasi & Penyimpanan Token (JWT)
-Backend menyediakan autentikasi JWT melalui `djangorestframework-simplejwt` (`POST /api/auth/token/` dan `POST /api/auth/token/refresh/`):
-- **Konfigurasi token:** Masa berlaku *access token* **30 menit**, *refresh token* **7 hari** (`ROTATE_REFRESH_TOKENS = True`), dikirim melalui header `Authorization: Bearer <token>`.
-- **Penyimpanan sisi klien (jika menggunakan halaman `/masuk`):** Token JWT disimpan di `localStorage` browser.
-   - **Risiko:** Rentan terhadap serangan *Cross-Site Scripting* (XSS) apabila terdapat celah injeksi skrip.
-   - **Penanganan kedaluwarsa:** Saat *access token* kedaluwarsa (respons `401 Unauthorized`), pengguna diarahkan kembali ke `/masuk` (atau *access token* diperbarui otomatis melalui `/api/auth/token/refresh/` sesuai implementasi).
-- **Akses admin bawaan:** Pengelolaan data produksi juga tersedia melalui Django Admin (`/admin/`) menggunakan *session cookie* (`SESSION_COOKIE_SECURE = True` di produksi).
+## Arsitektur Sistem
 
-## Domain, DNS & Deployment Produksi
-- **Frontend:** `https://indraw.my.id` (Vercel)
-- **Backend API:** `https://api.indraw.my.id/api/` (Railway)
-- **Dokumentasi API (Swagger / OpenAPI):** `https://api.indraw.my.id/api/docs/` & `https://api.indraw.my.id/api/schema/` (Railway)
-- **Admin Panel & Health Check:** `https://api.indraw.my.id/admin/` & `https://api.indraw.my.id/api/health/` (Railway)
-- **DNS:** Cloudflare
-- **Database & Media:** PostgreSQL + Volume permanen `/app/media` (Railway)
-- **Akun uji dosen:** Akun staf `dosen_demo` untuk akses Django Admin dikirim terpisah melalui Google Classroom (password tidak dicantumkan di repositori).
+```mermaid
+flowchart TB
+    User["Browser Pengguna<br/>(Desktop / HP)"]
+    DNS["Cloudflare DNS<br/>(Registrar: IDwebhost — indraw.my.id)"]
+    FE["Vercel<br/>Frontend Vite v8.4.4 + React<br/>[https://paud.indraw.my.id](https://paud.indraw.my.id)"]
+    API["Railway<br/>Backend Django + DRF<br/>[https://api.indraw.my.id](https://api.indraw.my.id)"]
+    DB[("Railway PostgreSQL<br/>Database Produksi")]
+    Media[("Railway Volume<br/>/app/media")]
+
+    User -.->|"Resolusi DNS"| DNS
+    DNS -.->|"CNAME paud (DNS only)"| FE
+    DNS -.->|"CNAME api (DNS only)"| API
+    User -->|"HTTPS"| FE
+    FE -->|"REST API (JSON / HTTPS)"| API
+    User -->|"HTTPS (/admin & /api/docs)"| API
+    API --> DB
+    API --> Media
