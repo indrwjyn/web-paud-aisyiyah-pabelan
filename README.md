@@ -18,7 +18,7 @@
 |---|---|---|---|
 | Profil, visi, misi, tujuan, struktur pengurus, layanan | Dokumen fisik & wawancara pihak sekolah | 09-12-2026 | Emmy Rahayu Nur R., S.Pd (Guru Kelas A) |
 | Foto gedung & kegiatan (tanpa wajah anak) | Dokumentasi langsung & papan nama sekolah | 09-12-2026 & 15-12-2026 | Emmy Rahayu Nur R., S.Pd (Guru Kelas A) |
-| Logo & favicon Muhammadiyah (`Muhammadiyah.svg`) | Wikimedia Commons (`File:Muhammadiyah.svg`) — K. H. Siradj Dahlan, vektor oleh Hibensis | - | Lisensi CC BY-SA 4.0 |
+| Logo & favicon Muhammadiyah (`Muhammadiyah.svg`) | Wikimedia Commons (`File:Muhammadiyah.svg`) — K. H. Siradj Dahlan, vektor oleh Hibensis | 19-12-2026 | Lisensi CC BY-SA 4.0 |
 
 ## Kode yang Dipakai Ulang dari Tugas 1
 Kode dari Tugas 1 (Kelompok PCM Gatak, repo asal: https://github.com/hanif-510/Kelompok-PCM-Framework, salinan yang dipakai: https://github.com/indrwjyn/Kelompok-Framework-PCM-Gatak) yang dipakai ulang sebagai referensi pola: model `Berita`/`PesanMasuk`/`TautanTerkait`, konfigurasi Django Admin, pola seed idempotent, dan `settings.py` berbasis environment variable. Bagian lainnya ditulis baru.
