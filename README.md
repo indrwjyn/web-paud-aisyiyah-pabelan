@@ -145,7 +145,7 @@ Seluruh kredensial dan konfigurasi sensitif disimpan di environment variable pla
 | CNAME | `paud` (`paud.indraw.my.id`) | `f687701fa91ebd59.vercel-dns-017.com` | DNS only | Auto | Subdomain frontend produksi (Vercel) |
 | CNAME | `@` (`indraw.my.id`) | `f687701fa91ebd59.vercel-dns-017.com` | DNS only | Auto | Domain utama (Vercel, dibiarkan aktif) |
 | CNAME | `api` (`api.indraw.my.id`) | `ou27hgl4.up.railway.app` | DNS only | Auto | Subdomain backend API (Railway) |
-| TXT | `_railway-verify.api` (`_railway-verify.api.indraw.my.id`) | `railway-verify=718b78d5eedcdeba9a4c3c1bd999a781ca0daef824c8` | DNS only | Auto | Verifikasi kepemilikan domain Railway |
+| TXT | `_railway-verify.api` (`_railway-verify.api.indraw.my.id`) | `railway-verify=718b78d5eedcdeba9a4c3c1bd999a781ca0daef824c880102d19cb54f4330908` | DNS only | Auto | Verifikasi kepemilikan domain Railway |
 
 ### Verifikasi Produksi Live (19 Desember 2026)
 - **Endpoint API (CORS & HTTPS):** `profil/` (`200`, 218 ms), `layanan/` (`200`, 229 ms), `tautan/` (`200`, 225 ms), `berita/?page=1` (`200`, 237 ms).
