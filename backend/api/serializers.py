@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
-from .models import Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import Agenda, Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+
 
 class ProfilSerializer(serializers.ModelSerializer):
     class Meta:
@@ -142,4 +143,19 @@ class BeritaDetailSerializer(BeritaListSerializer):
             "isi",
             "dibuat_pada",
             "diperbarui_pada",
+        )
+
+class AgendaSerializer(serializers.ModelSerializer):
+    """Serializer publik untuk daftar dan detail agenda kegiatan."""
+
+    class Meta:
+        model = Agenda
+        fields = (
+            "id",
+            "judul",
+            "slug",
+            "deskripsi",
+            "lokasi",
+            "tanggal_mulai",
+            "tanggal_selesai",
         )

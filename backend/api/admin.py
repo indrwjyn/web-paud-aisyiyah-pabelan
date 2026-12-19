@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import Agenda, Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
 
 admin.site.site_header = "Admin Website PAUD 'Aisyiyah Pabelan"
 admin.site.site_title = "Admin PAUD 'Aisyiyah Pabelan"
@@ -142,3 +142,23 @@ class BeritaAdmin(admin.ModelAdmin):
     @admin.action(description="Tandai berita terpilih sebagai draf")
     def jadikan_draf(self, request, queryset):
         queryset.update(status="draf")
+
+@admin.register(Agenda)
+class AgendaAdmin(admin.ModelAdmin):
+    list_display = ("judul", "tanggal_mulai", "tanggal_selesai", "lokasi", "aktif")
+    list_filter = ("aktif", "tanggal_mulai")
+    list_editable = ("aktif",)
+    search_fields = ("judul", "deskripsi", "lokasi")
+    prepopulated_fields = {"slug": ("judul",)}
+    date_hierarchy = "tanggal_mulai"
+    readonly_fields = ("dibuat_pada", "diperbarui_pada")
+    ordering = ("-tanggal_mulai", "-id")
+    actions = ("jadikan_aktif", "jadikan_nonaktif")
+
+    @admin.action(description="Tandai agenda terpilih sebagai aktif")
+    def jadikan_aktif(self, request, queryset):
+        queryset.update(aktif=True)
+
+    @admin.action(description="Tandai agenda terpilih sebagai nonaktif")
+    def jadikan_nonaktif(self, request, queryset):
+        queryset.update(aktif=False)

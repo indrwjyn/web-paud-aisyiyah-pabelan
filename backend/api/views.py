@@ -1,9 +1,13 @@
 from django.http import Http404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import filters, generics, permissions
+from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 
-from .models import Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import Agenda, Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
 from .serializers import (
+    AgendaSerializer,
     BeritaDetailSerializer,
     BeritaListSerializer,
     LayananSerializer,
@@ -111,3 +115,54 @@ class BeritaDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return Berita.objects.terbit()
+
+@extend_schema(
+    parameters=[
+        OpenApiParameter(
+            name="waktu",
+            type=OpenApiTypes.STR,
+            location=OpenApiParameter.QUERY,
+            required=False,
+            enum=["akan-datang", "selesai"],
+            description=(
+                "Saring agenda aktif berdasarkan waktu: "
+                "'akan-datang' atau 'selesai'."
+            ),
+        )
+    ]
+)
+class AgendaListView(generics.ListAPIView):
+    """Daftar agenda aktif (mendukung filter ?waktu=akan-datang|selesai & pencarian)."""
+
+    serializer_class = AgendaSerializer
+    permission_classes = [permissions.AllowAny]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["judul", "deskripsi", "lokasi"]
+
+    def get_queryset(self):
+        waktu = self.request.query_params.get("waktu", "").strip().lower()
+        if not waktu:
+            return Agenda.objects.aktif()
+        if waktu == "akan-datang":
+            return Agenda.objects.akan_datang()
+        if waktu == "selesai":
+            return Agenda.objects.selesai()
+        raise ValidationError(
+            {
+                "waktu": (
+                    "Parameter waktu tidak valid. "
+                    "Gunakan 'akan-datang' atau 'selesai'."
+                )
+            }
+        )
+
+
+class AgendaDetailView(generics.RetrieveAPIView):
+    """Detail satu agenda aktif berdasarkan slug."""
+
+    serializer_class = AgendaSerializer
+    permission_classes = [permissions.AllowAny]
+    lookup_field = "slug"
+
+    def get_queryset(self):
+        return Agenda.objects.aktif()
