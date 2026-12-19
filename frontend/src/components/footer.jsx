@@ -66,7 +66,7 @@ export default function Footer() {
           <img
             src={logoMuhammadiyah}
             alt="Logo Muhammadiyah"
-            className="h-10 w-auto shrink-0"
+            className="h-11 w-auto shrink-0 rounded-lg bg-white p-1"
           />
           <div className="space-y-1 text-xs text-emerald-100/80 dark:text-slate-400">
             <p>

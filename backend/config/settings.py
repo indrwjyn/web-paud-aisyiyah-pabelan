@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework",
     "django_filters",
+    "drf_spectacular",
     # Local apps
     "api",
 ]
@@ -151,6 +152,7 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 12,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_THROTTLE_CLASSES": (
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
@@ -161,6 +163,18 @@ REST_FRAMEWORK = {
         "user": "300/minute",
         "pesan_publik": "5/hour",
     },
+}
+
+# Dokumentasi OpenAPI / Swagger UI
+SPECTACULAR_SETTINGS = {
+    "TITLE": "API Website PAUD 'Aisyiyah Pabelan",
+    "DESCRIPTION": (
+        "Dokumentasi REST API profil sekolah, pengurus/guru, layanan, "
+        "berita, tautan terkait, pesan kontak publik, dan autentikasi JWT."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
 }
 
 # Konfigurasi JWT untuk login dashboard pengurus

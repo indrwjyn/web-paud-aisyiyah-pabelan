@@ -10,6 +10,7 @@ dependencies = [
     "django-filter>=24.3",
     "djangorestframework>=3.17",
     "djangorestframework-simplejwt>=5.3",
+    "drf-spectacular>=0.30.0",
     "gunicorn>=23.0",
     "pillow>=11.0",
     "psycopg[binary]>=3.2",
