@@ -1,18 +1,21 @@
 from django.http import Http404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import filters, generics, permissions
+from rest_framework import filters, generics, parsers, permissions
 from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 
 from .models import Agenda, Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
 from .serializers import (
+    AgendaKelolaSerializer,
     AgendaSerializer,
     BeritaDetailSerializer,
+    BeritaKelolaSerializer,
     BeritaListSerializer,
     LayananSerializer,
     PengurusSerializer,
     PesanMasukCreateSerializer,
+    PesanMasukKelolaSerializer,
     ProfilSerializer,
     TautanTerkaitSerializer,
 )
@@ -166,3 +169,66 @@ class AgendaDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return Agenda.objects.aktif()
+
+
+class BeritaKelolaListCreateView(generics.ListCreateAPIView):
+    """Daftar semua berita (termasuk draf/terjadwal) dan tambah berita baru (staff)."""
+
+    queryset = Berita.objects.all()
+    serializer_class = BeritaKelolaSerializer
+    permission_classes = [permissions.IsAdminUser]
+    parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
+    filterset_fields = ["status"]
+    search_fields = ["judul", "ringkasan", "isi"]
+    ordering_fields = ["tanggal_terbit", "dibuat_pada", "diperbarui_pada", "judul"]
+    ordering = ["-tanggal_terbit", "-id"]
+
+
+class BeritaKelolaDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """Detail, ubah, dan hapus berita berdasarkan ID (khusus staff)."""
+
+    queryset = Berita.objects.all()
+    serializer_class = BeritaKelolaSerializer
+    permission_classes = [permissions.IsAdminUser]
+    parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
+
+
+class AgendaKelolaListCreateView(generics.ListCreateAPIView):
+    """Daftar semua agenda (termasuk nonaktif) dan tambah agenda baru (staff)."""
+
+    queryset = Agenda.objects.all()
+    serializer_class = AgendaKelolaSerializer
+    permission_classes = [permissions.IsAdminUser]
+    filterset_fields = ["aktif"]
+    search_fields = ["judul", "deskripsi", "lokasi"]
+    ordering_fields = ["tanggal_mulai", "dibuat_pada", "diperbarui_pada", "judul"]
+    ordering = ["-tanggal_mulai", "-id"]
+
+
+class AgendaKelolaDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """Detail, ubah, dan hapus agenda berdasarkan ID (khusus staff)."""
+
+    queryset = Agenda.objects.all()
+    serializer_class = AgendaKelolaSerializer
+    permission_classes = [permissions.IsAdminUser]
+
+
+class PesanMasukKelolaListView(generics.ListAPIView):
+    """Daftar pesan masuk masyarakat untuk pengurus (khusus staff)."""
+
+    queryset = PesanMasuk.objects.all()
+    serializer_class = PesanMasukKelolaSerializer
+    permission_classes = [permissions.IsAdminUser]
+    filterset_fields = ["sudah_dibaca"]
+    search_fields = ["nama", "email", "telepon", "subjek", "pesan"]
+    ordering_fields = ["dibuat_pada", "sudah_dibaca"]
+    ordering = ["-dibuat_pada", "-id"]
+
+
+class PesanMasukKelolaDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """Detail, tandai sudah dibaca (PATCH), dan hapus pesan masuk (khusus staff)."""
+
+    queryset = PesanMasuk.objects.all()
+    serializer_class = PesanMasukKelolaSerializer
+    permission_classes = [permissions.IsAdminUser]
+    http_method_names = ["get", "patch", "delete", "head", "options"]
