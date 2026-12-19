@@ -1,4 +1,6 @@
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -213,6 +215,100 @@ class Berita(models.Model):
             slug = base_slug
             counter = 1
             while Berita.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+
+    def __str__(self) -> str:
+        return self.judul
+
+class AgendaQuerySet(models.QuerySet):
+    """QuerySet kustom untuk menyaring agenda aktif berdasarkan waktu."""
+
+    def aktif(self):
+        return self.filter(aktif=True)
+
+    def akan_datang(self, sekarang=None):
+        sekarang = sekarang or timezone.now()
+        return (
+            self.aktif()
+            .filter(
+                Q(tanggal_selesai__gte=sekarang)
+                | Q(tanggal_selesai__isnull=True, tanggal_mulai__gte=sekarang)
+            )
+            .order_by("tanggal_mulai", "id")
+        )
+
+    def selesai(self, sekarang=None):
+        sekarang = sekarang or timezone.now()
+        return (
+            self.aktif()
+            .filter(
+                Q(tanggal_selesai__lt=sekarang)
+                | Q(tanggal_selesai__isnull=True, tanggal_mulai__lt=sekarang)
+            )
+            .order_by("-tanggal_mulai", "-id")
+        )
+
+
+class AgendaManager(models.Manager):
+    """Manager kustom Agenda dengan metode aktif(), akan_datang(), dan selesai()."""
+
+    def get_queryset(self):
+        return AgendaQuerySet(self.model, using=self._db)
+
+    def aktif(self):
+        return self.get_queryset().aktif()
+
+    def akan_datang(self, sekarang=None):
+        return self.get_queryset().akan_datang(sekarang=sekarang)
+
+    def selesai(self, sekarang=None):
+        return self.get_queryset().selesai(sekarang=sekarang)
+
+
+class Agenda(models.Model):
+    """Jadwal dan agenda kegiatan PAUD 'Aisyiyah Pabelan."""
+
+    judul = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=220, unique=True, blank=True)
+    deskripsi = models.TextField(blank=True)
+    lokasi = models.CharField(max_length=200, blank=True)
+    tanggal_mulai = models.DateTimeField()
+    tanggal_selesai = models.DateTimeField(null=True, blank=True)
+    aktif = models.BooleanField(default=True)
+    dibuat_pada = models.DateTimeField(auto_now_add=True)
+    diperbarui_pada = models.DateTimeField(auto_now=True)
+
+    objects = AgendaManager()
+
+    class Meta:
+        ordering = ["tanggal_mulai", "id"]
+        verbose_name = "Agenda"
+        verbose_name_plural = "Agenda"
+
+    def clean(self):
+        super().clean()
+        if (
+            self.tanggal_mulai
+            and self.tanggal_selesai
+            and self.tanggal_selesai < self.tanggal_mulai
+        ):
+            raise ValidationError(
+                {
+                    "tanggal_selesai": (
+                        "Tanggal selesai tidak boleh lebih awal dari tanggal mulai."
+                    )
+                }
+            )
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base_slug = slugify(self.judul) or "agenda"
+            slug = base_slug
+            counter = 1
+            while Agenda.objects.filter(slug=slug).exclude(pk=self.pk).exists():
                 slug = f"{base_slug}-{counter}"
                 counter += 1
             self.slug = slug
