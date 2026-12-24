@@ -1,6 +1,6 @@
 from django.http import Http404
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import filters, generics, parsers, permissions
 from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
@@ -21,6 +21,7 @@ from .serializers import (
 )
 
 
+@extend_schema(tags=["Publik"], summary="Ambil profil sekolah")
 class ProfilDetailView(generics.RetrieveAPIView):
     """Mengembalikan profil tunggal PAUD 'Aisyiyah Pabelan."""
 
@@ -34,6 +35,7 @@ class ProfilDetailView(generics.RetrieveAPIView):
         return profil
 
 
+@extend_schema(tags=["Publik"], summary="Daftar pengurus dan pendidik aktif")
 class PengurusListView(generics.ListAPIView):
     """Daftar pengurus penyelenggara dan pendidik aktif (mendukung filter kategori)."""
 
@@ -47,6 +49,10 @@ class PengurusListView(generics.ListAPIView):
         return Pengurus.objects.filter(aktif=True)
 
 
+@extend_schema(
+    tags=["Publik"],
+    summary="Daftar layanan, kelas, dan ekstrakurikuler",
+)
 class LayananListView(generics.ListAPIView):
     """Daftar program pendidikan, pilihan kelas, dan ekstrakurikuler aktif."""
 
@@ -60,6 +66,7 @@ class LayananListView(generics.ListAPIView):
         return Layanan.objects.filter(aktif=True)
 
 
+@extend_schema(tags=["Publik"], summary="Detail layanan berdasarkan slug")
 class LayananDetailView(generics.RetrieveAPIView):
     """Detail satu layanan berdasarkan slug."""
 
@@ -71,6 +78,7 @@ class LayananDetailView(generics.RetrieveAPIView):
         return Layanan.objects.filter(aktif=True)
 
 
+@extend_schema(tags=["Publik"], summary="Daftar tautan resmi terkait")
 class TautanTerkaitListView(generics.ListAPIView):
     """Daftar tautan resmi terkait yang aktif."""
 
@@ -82,6 +90,11 @@ class TautanTerkaitListView(generics.ListAPIView):
         return TautanTerkait.objects.filter(aktif=True)
 
 
+@extend_schema(
+    tags=["Publik"],
+    summary="Kirim pesan kontak publik",
+    description="Dibatasi laju 5 pesan per jam per klien (429 jika melebihi).",
+)
 class PesanMasukCreateView(generics.CreateAPIView):
     """Endpoint publik kirim pesan kontak dengan batas laju (5/jam per klien)."""
 
@@ -90,12 +103,14 @@ class PesanMasukCreateView(generics.CreateAPIView):
     permission_classes = [permissions.AllowAny]
     throttle_scope = "pesan_publik"
 
+
 class BeritaPagination(PageNumberPagination):
     """Pagination khusus daftar berita: 6 berita per halaman."""
 
     page_size = 6
 
 
+@extend_schema(tags=["Berita"], summary="Daftar berita publik terbit")
 class BeritaListView(generics.ListAPIView):
     """Daftar berita publik yang sudah terbit (pagination 6 & pencarian)."""
 
@@ -109,6 +124,7 @@ class BeritaListView(generics.ListAPIView):
         return Berita.objects.terbit()
 
 
+@extend_schema(tags=["Berita"], summary="Detail berita publik berdasarkan slug")
 class BeritaDetailView(generics.RetrieveAPIView):
     """Detail satu berita publik berdasarkan slug (404 untuk draf/masa depan)."""
 
@@ -119,7 +135,10 @@ class BeritaDetailView(generics.RetrieveAPIView):
     def get_queryset(self):
         return Berita.objects.terbit()
 
+
 @extend_schema(
+    tags=["Agenda"],
+    summary="Daftar agenda aktif",
     parameters=[
         OpenApiParameter(
             name="waktu",
@@ -132,7 +151,7 @@ class BeritaDetailView(generics.RetrieveAPIView):
                 "'akan-datang' atau 'selesai'."
             ),
         )
-    ]
+    ],
 )
 class AgendaListView(generics.ListAPIView):
     """Daftar agenda aktif (mendukung filter ?waktu=akan-datang|selesai & pencarian)."""
@@ -160,6 +179,7 @@ class AgendaListView(generics.ListAPIView):
         )
 
 
+@extend_schema(tags=["Agenda"], summary="Detail agenda aktif berdasarkan slug")
 class AgendaDetailView(generics.RetrieveAPIView):
     """Detail satu agenda aktif berdasarkan slug."""
 
@@ -171,6 +191,24 @@ class AgendaDetailView(generics.RetrieveAPIView):
         return Agenda.objects.aktif()
 
 
+@extend_schema_view(
+    get=extend_schema(
+        tags=["Kelola Berita"],
+        summary="Daftar semua berita (staff)",
+        description=(
+            "Termasuk draf dan terjadwal. Memerlukan JWT user is_staff "
+            "(401 tanpa token, 403 non-staff)."
+        ),
+    ),
+    post=extend_schema(
+        tags=["Kelola Berita"],
+        summary="Tambah berita baru (staff)",
+        description=(
+            "Mendukung multipart/form-data untuk upload gambar. "
+            "Memerlukan JWT user is_staff (401/403)."
+        ),
+    ),
+)
 class BeritaKelolaListCreateView(generics.ListCreateAPIView):
     """Daftar semua berita (termasuk draf/terjadwal) dan tambah berita baru (staff)."""
 
@@ -184,6 +222,24 @@ class BeritaKelolaListCreateView(generics.ListCreateAPIView):
     ordering = ["-tanggal_terbit", "-id"]
 
 
+@extend_schema_view(
+    get=extend_schema(
+        tags=["Kelola Berita"],
+        summary="Detail berita berdasarkan ID (staff)",
+    ),
+    put=extend_schema(
+        tags=["Kelola Berita"],
+        summary="Ganti seluruh data berita (staff)",
+    ),
+    patch=extend_schema(
+        tags=["Kelola Berita"],
+        summary="Perbarui sebagian data berita (staff)",
+    ),
+    delete=extend_schema(
+        tags=["Kelola Berita"],
+        summary="Hapus berita (staff)",
+    ),
+)
 class BeritaKelolaDetailView(generics.RetrieveUpdateDestroyAPIView):
     """Detail, ubah, dan hapus berita berdasarkan ID (khusus staff)."""
 
@@ -193,6 +249,21 @@ class BeritaKelolaDetailView(generics.RetrieveUpdateDestroyAPIView):
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
 
 
+@extend_schema_view(
+    get=extend_schema(
+        tags=["Kelola Agenda"],
+        summary="Daftar semua agenda (staff)",
+        description="Termasuk agenda nonaktif. Memerlukan JWT user is_staff.",
+    ),
+    post=extend_schema(
+        tags=["Kelola Agenda"],
+        summary="Tambah agenda baru (staff)",
+        description=(
+            "Tanggal selesai tidak boleh lebih awal dari tanggal mulai. "
+            "Memerlukan JWT user is_staff."
+        ),
+    ),
+)
 class AgendaKelolaListCreateView(generics.ListCreateAPIView):
     """Daftar semua agenda (termasuk nonaktif) dan tambah agenda baru (staff)."""
 
@@ -205,6 +276,24 @@ class AgendaKelolaListCreateView(generics.ListCreateAPIView):
     ordering = ["-tanggal_mulai", "-id"]
 
 
+@extend_schema_view(
+    get=extend_schema(
+        tags=["Kelola Agenda"],
+        summary="Detail agenda berdasarkan ID (staff)",
+    ),
+    put=extend_schema(
+        tags=["Kelola Agenda"],
+        summary="Ganti seluruh data agenda (staff)",
+    ),
+    patch=extend_schema(
+        tags=["Kelola Agenda"],
+        summary="Perbarui sebagian data agenda (staff)",
+    ),
+    delete=extend_schema(
+        tags=["Kelola Agenda"],
+        summary="Hapus agenda (staff)",
+    ),
+)
 class AgendaKelolaDetailView(generics.RetrieveUpdateDestroyAPIView):
     """Detail, ubah, dan hapus agenda berdasarkan ID (khusus staff)."""
 
@@ -213,6 +302,11 @@ class AgendaKelolaDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [permissions.IsAdminUser]
 
 
+@extend_schema(
+    tags=["Kelola Pesan"],
+    summary="Daftar pesan masuk (staff)",
+    description="Filter sudah_dibaca & pencarian. Memerlukan JWT user is_staff.",
+)
 class PesanMasukKelolaListView(generics.ListAPIView):
     """Daftar pesan masuk masyarakat untuk pengurus (khusus staff)."""
 
@@ -225,6 +319,21 @@ class PesanMasukKelolaListView(generics.ListAPIView):
     ordering = ["-dibuat_pada", "-id"]
 
 
+@extend_schema_view(
+    get=extend_schema(
+        tags=["Kelola Pesan"],
+        summary="Detail pesan masuk berdasarkan ID (staff)",
+    ),
+    patch=extend_schema(
+        tags=["Kelola Pesan"],
+        summary="Ubah status sudah_dibaca pesan masuk (staff)",
+        description="Hanya field sudah_dibaca yang dapat diubah.",
+    ),
+    delete=extend_schema(
+        tags=["Kelola Pesan"],
+        summary="Hapus pesan masuk (staff)",
+    ),
+)
 class PesanMasukKelolaDetailView(generics.RetrieveUpdateDestroyAPIView):
     """Detail, tandai sudah dibaca (PATCH), dan hapus pesan masuk (khusus staff)."""
 

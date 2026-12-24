@@ -749,3 +749,50 @@ class KelolaAPITest(APITestCase):
         res_delete = self.client.delete(detail_url, **self.staff_header)
         self.assertEqual(res_delete.status_code, status.HTTP_204_NO_CONTENT)
         self.assertEqual(PesanMasuk.objects.count(), 0)
+
+class OpenAPISchemaTest(APITestCase):
+    def test_validasi_skema_openapi_tanpa_warning(self):
+        stdout = StringIO()
+        stderr = StringIO()
+        call_command(
+            "spectacular",
+            validate=True,
+            fail_on_warn=True,
+            stdout=stdout,
+            stderr=stderr,
+        )
+        output = stdout.getvalue()
+        self.assertIn("openapi:", output)
+        self.assertIn("/api/kelola/berita/", output)
+        self.assertEqual(stderr.getvalue(), "")
+
+    def test_endpoint_schema_memuat_route_dan_tag_utama(self):
+        res = self.client.get(reverse("schema"))
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        schema_text = res.content.decode("utf-8")
+        for jalur in (
+            "/api/profil/",
+            "/api/berita/",
+            "/api/agenda/",
+            "/api/kelola/berita/",
+            "/api/kelola/agenda/",
+            "/api/kelola/pesan/",
+            "/api/auth/token/",
+        ):
+            self.assertIn(jalur, schema_text)
+        for tag in (
+            "Publik",
+            "Berita",
+            "Agenda",
+            "Kelola Berita",
+            "Kelola Agenda",
+            "Kelola Pesan",
+        ):
+            self.assertIn(tag, schema_text)
+        self.assertIn("bearer", schema_text)
+
+    def test_endpoint_swagger_ui_dapat_diakses(self):
+        res = self.client.get(reverse("swagger-ui"))
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        html = res.content.decode("utf-8")
+        self.assertIn("swagger-ui", html.lower())

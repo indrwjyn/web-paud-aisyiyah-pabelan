@@ -169,12 +169,40 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "API Website PAUD 'Aisyiyah Pabelan",
     "DESCRIPTION": (
-        "Dokumentasi REST API profil sekolah, pengurus/guru, layanan, "
-        "berita, tautan terkait, pesan kontak publik, dan autentikasi JWT."
+        "Dokumentasi REST API PAUD 'Aisyiyah Pabelan: profil sekolah, pengurus/guru, "
+        "layanan, berita, agenda, tautan terkait, pesan kontak publik, "
+        "autentikasi JWT, serta endpoint kelola khusus staff (/api/kelola/)."
     ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
+    "COMPONENT_SPLIT_REQUEST": True,
+    "TAGS": [
+        {
+            "name": "Publik",
+            "description": "Profil sekolah, pengurus, layanan, tautan, dan kontak.",
+        },
+        {
+            "name": "Berita",
+            "description": "Daftar dan detail berita publik yang sudah terbit.",
+        },
+        {
+            "name": "Agenda",
+            "description": "Daftar dan detail agenda kegiatan aktif.",
+        },
+        {
+            "name": "Kelola Berita",
+            "description": "CRUD berita dan upload gambar (khusus is_staff).",
+        },
+        {
+            "name": "Kelola Agenda",
+            "description": "CRUD agenda dan validasi tanggal (khusus is_staff).",
+        },
+        {
+            "name": "Kelola Pesan",
+            "description": "Daftar, baca, dan hapus pesan masuk (khusus is_staff).",
+        },
+    ],
 }
 
 # Konfigurasi JWT untuk login dashboard pengurus
