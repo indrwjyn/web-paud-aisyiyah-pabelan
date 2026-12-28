@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 from django.conf import settings
@@ -155,11 +155,10 @@ LAYANAN_DATA = [
         "kategori": Layanan.Kategori.KELAS,
         "rentang_usia": "KB & TK",
         "jadwal": "07.30–15.00 WIB",
-        "ringkasan": "Pilihan jam belajar hingga sore hari, diikuti 10 siswa aktif.",
+        "ringkasan": "Pilihan layanan belajar dan pengasuhan hingga pukul 15.00 WIB.",
         "deskripsi": (
-            "Kelas Fullday berlangsung mulai pukul 07.30 hingga 15.00 WIB untuk mendukung "
-            "orang tua yang membutuhkan pendampingan belajar dan pengasuhan anak hingga sore "
-            "hari. Saat ini kelas fullday diikuti oleh 10 siswa."
+            "Kelas Fullday berlangsung pukul 07.30–15.00 WIB bagi peserta didik KB dan TK "
+            "yang mengikuti kegiatan belajar serta pengasuhan di lingkungan sekolah."
         ),
         "foto_aset": "layanan_reguler_fullday_gedung.jpg",
         "urutan": 5,
@@ -240,9 +239,8 @@ BERITA_DATA = [
         "isi": (
             "Peserta didik Kelompok Bermain (KB) PAUD 'Aisyiyah Pabelan melaksanakan "
             "kegiatan belajar berbasis bermain di area pojok baca dan ruang kelas. "
-            "Aktivitas ini dirancang untuk melatih kemampuan motorik halus, keberanian "
-            "berkomunikasi, serta pembiasaan karakter sejak usia 3–4 tahun.\n\n"
-            "dan dapat diperbarui melalui Django Admin."
+            "Aktivitas ini mendukung perkembangan motorik halus, keberanian berkomunikasi, "
+            "dan pembiasaan karakter bagi anak usia 3–4 tahun."
         ),
         "status": Berita.Status.TERBIT,
         "tanggal_terbit": datetime(2026, 12, 12, 8, 30),
@@ -350,11 +348,11 @@ BERITA_DATA = [
     },
     {
         "slug": "draf-pengumuman-kegiatan-semester",
-        "judul": "[Draf] Pengumuman Kegiatan Akhir Semester",
-        "ringkasan": "Berita berstatus draf untuk pengujian filter admin.",
+        "judul": "Pengumuman Kegiatan Akhir Semester",
+        "ringkasan": "Informasi kegiatan akhir semester untuk peserta didik dan orang tua.",
         "isi": (
-            "Berita ini berstatus draf sehingga tidak boleh tampil pada endpoint "
-            "publik maupun halaman frontend."
+            "PAUD 'Aisyiyah Pabelan menyiapkan informasi kegiatan akhir semester. "
+            "Rincian waktu dan pelaksanaan akan diumumkan kepada peserta didik dan orang tua."
         ),
         "status": Berita.Status.DRAF,
         "tanggal_terbit": datetime(2026, 12, 15, 10, 0),
@@ -362,14 +360,14 @@ BERITA_DATA = [
     },
     {
         "slug": "pengumuman-jadwal-kegiatan-mendatang",
-        "judul": "[Terjadwal] Informasi Kegiatan Bulan Depan",
-        "ringkasan": "Berita terjadwal dengan tanggal terbit di masa depan.",
+        "judul": "Informasi Kegiatan Bulan Januari",
+        "ringkasan": "Informasi kegiatan sekolah pada awal semester.",
         "isi": (
-            "Berita ini berstatus terbit namun tanggal terbitnya diatur di masa depan "
-            "sehingga belum muncul di daftar publik hingga waktunya tiba."
+            "PAUD 'Aisyiyah Pabelan akan menyampaikan jadwal kegiatan awal semester "
+            "kepada peserta didik dan orang tua melalui pengumuman sekolah."
         ),
         "status": Berita.Status.TERBIT,
-        "terjadwal_hari": 7,
+        "tanggal_terbit": datetime(2027, 1, 5, 8, 0),
         "gambar_aset": None,
     },
 ]
@@ -475,11 +473,6 @@ class Command(BaseCommand):
     def _seed_berita(self):
         created_count = 0
         for item in BERITA_DATA:
-            if "terjadwal_hari" in item:
-                tanggal_terbit = timezone.now() + timedelta(days=item["terjadwal_hari"])
-            else:
-                tanggal_terbit = timezone.make_aware(item["tanggal_terbit"])
-
             berita, created = Berita.objects.update_or_create(
                 slug=item["slug"],
                 defaults={
@@ -487,7 +480,7 @@ class Command(BaseCommand):
                     "ringkasan": item["ringkasan"],
                     "isi": item["isi"],
                     "status": item["status"],
-                    "tanggal_terbit": tanggal_terbit,
+                    "tanggal_terbit": timezone.make_aware(item["tanggal_terbit"]),
                 },
             )
             self._attach_seed_image(berita, "gambar", item["gambar_aset"])
