@@ -43,6 +43,7 @@ Seluruh branch remote sudah tergabung ke `main` (`git branch -r --no-merged main
 - **Seed Data Berita (`origin/afif/seed-berita`, PR #17):** Penambahan data seed berita pada perintah `seed_data`.
 - **Frontend Halaman Berita (`origin/afif/frontend-berita`, PR #18):** Halaman `BeritaPage` (`/berita`), `BeritaDetailPage` (`/berita/:slug`) di `frontend/src/App.jsx`, fungsi `getBerita` & `getBeritaDetail` di `frontend/src/lib/api.js`, serta section *Berita Terbaru* di Beranda.
 - **Frontend Detail Layanan (`origin/afif/detail-layanan`):** Halaman baru `LayananDetailPage.jsx` (`/layanan/:slug`, `api.getLayananDetail(slug)`, `resolveMediaUrl`, pemisahan paragraf aman tanpa `dangerouslySetInnerHTML`, sidebar *Informasi Program*, loading state per-slug, penanganan `404` & error jaringan/server) serta pembaruan `LayananPage.jsx` (tautan ke `/layanan/:slug`, `resolveMediaUrl`, ringkasan `line-clamp-3`, penyelarasan field `kategori_label` & `rentang_usia`).
+- **Model Agenda (`origin/afif/agenda-model`, PR #20 — commit `42bdbf7`):** Model dan migrasi `Agenda` untuk pengelolaan agenda kegiatan, dengan slug unik otomatis, validasi tanggal selesai, serta queryset/manager agenda aktif, mendatang, dan selesai.
 
 ## Arsitektur Sistem
 
@@ -68,10 +69,14 @@ flowchart TB
 ## Cara Menjalankan di Lokal
 
 ### 1. Dengan Docker (Pengembangan Lokal)
-1. Clone repositori lalu masuk ke folder `web-paud-aisyiyah-pabelan`.
-2. Salin `.env.example` menjadi `.env`, pastikan `DJANGO_DEBUG=True` (atau isi `DJANGO_SECRET_KEY`).
-3. Jalankan `docker compose up --build`.
-4. Jalankan migrasi dan isi data awal (jika database masih kosong):
+1. Clone repositori dan masuk ke direktorinya:
+   ```bash
+   git clone https://github.com/indrwjyn/web-paud-aisyiyah-pabelan.git
+   cd web-paud-aisyiyah-pabelan
+   ```
+2. Salin `.env.example` menjadi `.env`; untuk lokal, biarkan `DJANGO_DEBUG=True` dan ganti `DJANGO_SECRET_KEY` dengan nilai acak.
+3. Jalankan `docker compose up --build -d`.
+4. Jalankan migrasi dan isi data awal:
    - `docker compose exec api python manage.py migrate`
    - `docker compose exec api python manage.py seed_data`
    - `docker compose exec api python manage.py createsuperuser`
@@ -86,21 +91,21 @@ flowchart TB
 
 ### 2. Tanpa Docker (Lokal)
 - **Backend (`backend/`):**
-  1. Salin `.env.example` menjadi `.env` (atur `DJANGO_DEBUG=True` dan `DJANGO_SECRET_KEY`).
+  1. Dari root repositori, salin `.env.example` menjadi `.env` (atur `DJANGO_DEBUG=True` dan `DJANGO_SECRET_KEY`).
   2. `cd backend && uv sync`
   3. `uv run python manage.py migrate`
   4. `uv run python manage.py seed_data`
   5. `uv run python manage.py runserver`
 - **Frontend (`frontend/`):**
-  1. `cd frontend && npm install`
-  2. Salin `frontend/.env.example` menjadi `frontend/.env` dan arahkan `VITE_API_BASE_URL` ke backend lokal (mis. `http://localhost:8000/api`).
+  1. Dari root repositori, `cd frontend && npm ci`
+  2. Salin `.env.example` menjadi `.env` dan arahkan `VITE_API_BASE_URL` ke backend lokal (mis. `http://localhost:8000/api`).
   3. `npm run dev`
 
 ### 3. Pengujian Backend
 ```bash
 cd backend && python manage.py test
 ```
-Hasil pengujian terbaru: `0 issues (0 silenced)` — **18 tests ran in 0.538s (OK)** (termasuk 5 test method pada `BeritaAPITest`).
+Hasil pengujian terbaru: **42/42 test lulus** (`OK`).
 
 ## Fitur & Pengelolaan Konten
 - **Halaman Publik (`https://paud.indraw.my.id`):** Beranda (`/`), Profil (`/profil`), Layanan & detail (`/layanan`, `/layanan/:slug`), Berita & detail (`/berita`, `/berita/:slug`), Kontak (`/kontak`), serta halaman 404.
@@ -156,4 +161,4 @@ Seluruh kredensial dan konfigurasi sensitif disimpan di environment variable pla
 ### CI/CD & Keamanan Autentikasi (JWT)
 - **GitHub Actions CI:** Workflow .github/workflows/ci.yml menjalankan ackend-test dan rontend-build pada push/PR.
 - **Penyimpanan token & risiko XSS:** Simpan access/refresh token secara hati-hati (hindari eksposur sensitif di log/URL; jika memakai memory/storage di SPA, pastikan sanitasi konten agar meminimalkan risiko XSS).
-- **Token kedaluwarsa:** Tangani respons 401 dengan alur refresh token otomatis (jika tersedia) atau bersihkan sesi dan arahkan pengguna kembali ke halaman masuk (/masuk).
+- **Token kedaluwarsa:** Tangani respons 401 dengan alur refresh token otomatis (jika tersedia) atau bersihkan token sisi klien; autentikasi staf dilakukan melalui Django Admin (`/admin/`), bukan rute frontend `/masuk`.
