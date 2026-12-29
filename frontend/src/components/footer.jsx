@@ -48,6 +48,11 @@ export default function Footer() {
                   Kontak
                 </Link>
               </li>
+              <li>
+                <Link to="/masuk" className="transition-colors hover:text-white dark:hover:text-emerald-300">
+                  Masuk pengelola
+                </Link>
+              </li>
             </ul>
           </div>
 
