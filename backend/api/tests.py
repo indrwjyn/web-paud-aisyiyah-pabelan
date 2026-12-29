@@ -15,7 +15,16 @@ from PIL import Image
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Agenda, Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import (
+    Agenda,
+    Berita,
+    KategoriBerita,
+    Layanan,
+    Pengurus,
+    PesanMasuk,
+    Profil,
+    TautanTerkait,
+)
 
 
 class HealthDanProfilAPITest(APITestCase):
@@ -237,6 +246,10 @@ class BeritaAPITest(APITestCase):
     def setUp(self):
         self.now = timezone.now()
         self.list_url = reverse("berita-list")
+        self.kategori, _ = KategoriBerita.objects.get_or_create(
+            slug="pengumuman",
+            defaults={"nama": "Pengumuman", "urutan": 2},
+        )
         self.berita_terbit = []
 
         for i in range(1, 8):
@@ -255,6 +268,7 @@ class BeritaAPITest(APITestCase):
                     ringkasan=ringkasan,
                     isi=isi,
                     status="terbit",
+                    kategori=self.kategori,
                     tanggal_terbit=self.now - timedelta(hours=i),
                 )
             )
@@ -334,6 +348,19 @@ class BeritaAPITest(APITestCase):
             reverse("berita-detail", kwargs={"slug": self.masa_depan.slug})
         )
         self.assertEqual(res_depan.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_filter_dan_endpoint_kategori_berita(self):
+        response = self.client.get(self.list_url, {"kategori": "pengumuman"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 7)
+        self.assertEqual(response.data["results"][0]["kategori"]["slug"], "pengumuman")
+
+        kategori_response = self.client.get(reverse("berita-kategori-list"))
+        self.assertEqual(kategori_response.status_code, status.HTTP_200_OK)
+        self.assertIn(
+            "Pengumuman",
+            [item["nama"] for item in kategori_response.data],
+        )
 
     def test_post_berita_publik_ditolak(self):
         response = self.client.post(self.list_url, {"judul": "Coba Tambah"})

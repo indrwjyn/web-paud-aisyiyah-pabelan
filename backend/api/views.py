@@ -23,13 +23,14 @@ from rest_framework import filters, generics, parsers, permissions
 from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 
-from .models import Agenda, Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import Agenda, Berita, KategoriBerita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
 from .serializers import (
     AgendaKelolaSerializer,
     AgendaSerializer,
     BeritaDetailSerializer,
     BeritaKelolaSerializer,
     BeritaListSerializer,
+    KategoriBeritaSerializer,
     LayananSerializer,
     PengurusSerializer,
     PesanMasukCreateSerializer,
@@ -139,7 +140,21 @@ class BeritaListView(generics.ListAPIView):
     search_fields = ["judul", "ringkasan", "isi"]
 
     def get_queryset(self):
-        return Berita.objects.terbit()
+        queryset = Berita.objects.terbit().select_related("kategori")
+        kategori = self.request.query_params.get("kategori", "").strip().lower()
+        if kategori:
+            queryset = queryset.filter(kategori__slug=kategori, kategori__aktif=True)
+        return queryset
+
+
+@extend_schema(tags=["Berita"], summary="Daftar kategori berita aktif")
+class KategoriBeritaListView(generics.ListAPIView):
+    serializer_class = KategoriBeritaSerializer
+    permission_classes = [permissions.AllowAny]
+    pagination_class = None
+
+    def get_queryset(self):
+        return KategoriBerita.objects.filter(aktif=True)
 
 
 @extend_schema(tags=["Berita"], summary="Detail berita publik berdasarkan slug")

@@ -1,6 +1,15 @@
 from django.contrib import admin
 
-from .models import Agenda, Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import (
+    Agenda,
+    Berita,
+    KategoriBerita,
+    Layanan,
+    Pengurus,
+    PesanMasuk,
+    Profil,
+    TautanTerkait,
+)
 
 admin.site.site_header = "Admin Website PAUD 'Aisyiyah Pabelan"
 admin.site.site_title = "Admin PAUD 'Aisyiyah Pabelan"
@@ -124,10 +133,20 @@ class PesanMasukAdmin(admin.ModelAdmin):
     def tandai_belum_dibaca(self, request, queryset):
         queryset.update(sudah_dibaca=False)
 
+@admin.register(KategoriBerita)
+class KategoriBeritaAdmin(admin.ModelAdmin):
+    list_display = ("nama", "slug", "urutan", "aktif")
+    list_filter = ("aktif",)
+    list_editable = ("urutan", "aktif")
+    search_fields = ("nama", "slug")
+    prepopulated_fields = {"slug": ("nama",)}
+    ordering = ("urutan", "id")
+
+
 @admin.register(Berita)
 class BeritaAdmin(admin.ModelAdmin):
-    list_display = ("judul", "status", "tanggal_terbit")
-    list_filter = ("status", "tanggal_terbit")
+    list_display = ("judul", "kategori", "status", "tanggal_terbit")
+    list_filter = ("kategori", "status", "tanggal_terbit")
     list_editable = ("status",)
     search_fields = ("judul", "ringkasan", "isi")
     prepopulated_fields = {"slug": ("judul",)}
