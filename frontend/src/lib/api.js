@@ -52,6 +52,9 @@ function buildQuery(params = {}) {
 }
 
 export const api = {
+  login: (username, password) => request('/auth/token/', { method: 'POST', body: JSON.stringify({ username, password }) }),
+  refresh: (refresh) => request('/auth/token/refresh/', { method: 'POST', body: JSON.stringify({ refresh }) }),
+  kelola: (path, options = {}) => request(path, options),
   getHealth: () => request('/health/'),
   getProfil: () => request('/profil/'),
   getPengurus: (params) => request(`/pengurus/${buildQuery(params)}`),

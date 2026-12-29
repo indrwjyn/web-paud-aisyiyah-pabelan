@@ -8,6 +8,16 @@ import LayananDetailPage from './pages/LayananDetailPage'
 import BeritaPage from './pages/BeritaPage'
 import BeritaDetailPage from './pages/BeritaDetailPage'
 import KontakPage from './pages/KontakPage'
+import MasukPage from './pages/MasukPage'
+import KelolaPage from './pages/KelolaPage'
+import { Navigate, useLocation } from 'react-router-dom'
+import { getAuth } from './lib/auth'
+
+function ProtectedRoute({ children }) {
+  const location = useLocation()
+  return getAuth()?.access ? children : <Navigate to="/masuk" replace state={{ from: location.pathname }} />
+}
+
 
 export default function App() {
   return (
@@ -21,6 +31,8 @@ export default function App() {
           <Route path="/berita" element={<BeritaPage />} />
           <Route path="/berita/:slug" element={<BeritaDetailPage />} />
           <Route path="/kontak" element={<KontakPage />} />
+          <Route path="/masuk" element={<MasukPage />} />
+          <Route path="/kelola" element={<ProtectedRoute><KelolaPage /></ProtectedRoute>} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

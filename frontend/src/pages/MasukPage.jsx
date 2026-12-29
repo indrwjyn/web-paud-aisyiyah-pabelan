@@ -1,0 +1,10 @@
+import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { api } from '../lib/api'
+import { formatApiError, saveAuth } from '../lib/auth'
+
+export default function MasukPage() {
+  const navigate = useNavigate(); const location = useLocation(); const [form, setForm] = useState({ username: '', password: '' }); const [error, setError] = useState(''); const [loading, setLoading] = useState(false)
+  async function submit(event) { event.preventDefault(); setLoading(true); setError(''); try { saveAuth(await api.login(form.username, form.password)); navigate(location.state?.from || '/kelola', { replace: true }) } catch (e) { setError(formatApiError(e)) } finally { setLoading(false) } }
+  return <main className="flex min-h-[70vh] items-center justify-center bg-stone-50 px-4 py-12 dark:bg-slate-950"><form onSubmit={submit} className="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl dark:bg-slate-900"><p className="font-semibold text-brand-700">PAUD &apos;Aisyiyah Pabelan</p><h1 className="mt-2 text-3xl font-bold dark:text-white">Masuk pengelola</h1><p className="mt-2 text-slate-500">Gunakan akun staf untuk mengelola konten.</p>{error && <p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}<label className="mt-6 block text-sm font-medium dark:text-slate-200">Username<input required className="mt-1 w-full rounded-xl border p-3 dark:border-slate-700 dark:bg-slate-800" value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} /></label><label className="mt-4 block text-sm font-medium dark:text-slate-200">Password<input required type="password" className="mt-1 w-full rounded-xl border p-3 dark:border-slate-700 dark:bg-slate-800" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} /></label><button disabled={loading} className="mt-6 w-full rounded-xl bg-brand-700 px-4 py-3 font-semibold text-white disabled:opacity-50">{loading ? 'Memeriksa…' : 'Masuk'}</button></form></main>
+}
