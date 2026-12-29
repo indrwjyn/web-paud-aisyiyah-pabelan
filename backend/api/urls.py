@@ -2,6 +2,7 @@ from django.urls import path
 
 from .views import (
     BeritaDetailView,
+    api_root,
     BeritaListView,
     LayananDetailView,
     LayananListView,
@@ -12,6 +13,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path("", api_root, name="api-root"),
     path("profil/", ProfilDetailView.as_view(), name="profil-detail"),
     path("pengurus/", PengurusListView.as_view(), name="pengurus-list"),
     path("layanan/", LayananListView.as_view(), name="layanan-list"),

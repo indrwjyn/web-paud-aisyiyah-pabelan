@@ -1,8 +1,21 @@
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from rest_framework import filters, generics, permissions
 from rest_framework.pagination import PageNumberPagination
 
 from .models import Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+
+
+def api_root(_request):
+    return JsonResponse(
+        {
+            "service": "paud-aisyiyah-pabelan-api",
+            "docs": "/api/docs/",
+            "schema": "/api/schema/",
+            "health": "/api/health/",
+        }
+    )
+
+
 from .serializers import (
     BeritaDetailSerializer,
     BeritaListSerializer,
