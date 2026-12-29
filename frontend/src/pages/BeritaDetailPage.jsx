@@ -134,6 +134,11 @@ export default function BeritaDetailPage() {
             <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-emerald-100 dark:bg-emerald-500/20 dark:text-emerald-300">
               Berita &amp; Kegiatan
             </span>
+            {berita.kategori?.nama && (
+              <span className="inline-block rounded-full bg-accent-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-amber-500/20 dark:text-amber-200">
+                {berita.kategori.nama}
+              </span>
+            )}
             {tanggal && (
               <span className="inline-flex items-center gap-1.5 text-xs text-emerald-100/90 dark:text-slate-300">
                 <Calendar className="h-3.5 w-3.5" />

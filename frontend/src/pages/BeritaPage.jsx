@@ -78,8 +78,10 @@ export default function BeritaPage() {
   const parsedPage = Number.parseInt(searchParams.get('page') || '1', 10)
   const page = Number.isNaN(parsedPage) || parsedPage < 1 ? 1 : parsedPage
   const searchQuery = (searchParams.get('search') || '').trim()
-  const requestKey = `${page}|${searchQuery}`
+  const categorySlug = (searchParams.get('kategori') || '').trim()
+  const requestKey = `${page}|${searchQuery}|${categorySlug}`
 
+  const [categories, setCategories] = useState([])
   const [state, setState] = useState({
     key: '',
     items: [],
@@ -91,6 +93,10 @@ export default function BeritaPage() {
   })
 
   useEffect(() => {
+    api.getKategoriBerita().then(setCategories).catch(() => setCategories([]))
+  }, [])
+
+  useEffect(() => {
     let active = true
 
     async function loadBerita() {
@@ -98,6 +104,7 @@ export default function BeritaPage() {
         const data = await api.getBerita({
           page,
           search: searchQuery || undefined,
+          kategori: categorySlug || undefined,
         })
         if (!active) return
 
@@ -133,7 +140,7 @@ export default function BeritaPage() {
     return () => {
       active = false
     }
-  }, [page, searchQuery, requestKey])
+  }, [page, searchQuery, categorySlug, requestKey])
 
   const loading = state.key !== requestKey
   const berita = loading ? [] : state.items
@@ -147,7 +154,15 @@ export default function BeritaPage() {
   function updateQuery(nextSearch, nextPage) {
     const params = {}
     if (nextSearch) params.search = nextSearch
+    if (categorySlug) params.kategori = categorySlug
     if (nextPage > 1) params.page = String(nextPage)
+    setSearchParams(params)
+  }
+
+  function handleCategoryChange(slug) {
+    const params = {}
+    if (searchQuery) params.search = searchQuery
+    if (slug) params.kategori = slug
     setSearchParams(params)
   }
 
@@ -191,6 +206,16 @@ export default function BeritaPage() {
             onSearch={handleSearch}
             onReset={handleReset}
           />
+          {categories.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2" aria-label="Filter kategori berita">
+              <button type="button" onClick={() => handleCategoryChange('')} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${!categorySlug ? 'bg-brand-700 text-white dark:bg-emerald-600' : 'border border-stone-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}`}>Semua</button>
+              {categories.map((category) => (
+                <button key={category.slug} type="button" onClick={() => handleCategoryChange(category.slug)} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${categorySlug === category.slug ? 'bg-brand-700 text-white dark:bg-emerald-600' : 'border border-stone-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}`}>
+                  {category.nama}
+                </button>
+              ))}
+            </div>
+          )}
           {!loading && !error && (
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
               {searchQuery
@@ -282,6 +307,11 @@ export default function BeritaPage() {
                       </Link>
 
                       <div className="flex flex-1 flex-col p-5">
+                        {item.kategori?.nama && (
+                          <span className="mb-2 inline-flex w-fit rounded-full bg-accent-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-amber-500/20 dark:text-amber-200">
+                            {item.kategori.nama}
+                          </span>
+                        )}
                         {tanggal && (
                           <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                             <Calendar className="h-3.5 w-3.5 text-brand-600 dark:text-emerald-400" />

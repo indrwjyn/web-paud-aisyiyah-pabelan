@@ -6,7 +6,7 @@ from django.core.files import File
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from api.models import Berita, Layanan, Pengurus, Profil, TautanTerkait
+from api.models import Berita, KategoriBerita, Layanan, Pengurus, Profil, TautanTerkait
 
 SEED_ASSETS_DIR = Path(settings.BASE_DIR) / "seed_assets"
 

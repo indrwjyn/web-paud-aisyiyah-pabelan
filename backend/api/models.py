@@ -161,6 +161,21 @@ class PesanMasuk(models.Model):
     def __str__(self) -> str:
         return f"{self.nama}: {self.subjek}"
 
+class KategoriBerita(models.Model):
+    nama = models.CharField(max_length=120, unique=True)
+    slug = models.SlugField(max_length=140, unique=True)
+    urutan = models.PositiveIntegerField(default=0)
+    aktif = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["urutan", "id"]
+        verbose_name = "Kategori Berita"
+        verbose_name_plural = "Kategori Berita"
+
+    def __str__(self):
+        return self.nama
+
+
 class BeritaQuerySet(models.QuerySet):
     """QuerySet kustom untuk menyaring berita yang layak tayang publik."""
 
@@ -193,6 +208,13 @@ class Berita(models.Model):
     ringkasan = models.TextField(blank=True)
     isi = models.TextField()
     gambar = models.ImageField(upload_to="berita/", blank=True, null=True)
+    kategori = models.ForeignKey(
+        "KategoriBerita",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="berita",
+    )
     status = models.CharField(
         max_length=10,
         choices=Status.choices,

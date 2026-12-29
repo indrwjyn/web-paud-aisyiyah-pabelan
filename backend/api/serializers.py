@@ -1,6 +1,15 @@
 from rest_framework import serializers
 
-from .models import Agenda, Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import (
+    Agenda,
+    Berita,
+    KategoriBerita,
+    Layanan,
+    Pengurus,
+    PesanMasuk,
+    Profil,
+    TautanTerkait,
+)
 
 
 class ProfilSerializer(serializers.ModelSerializer):
@@ -120,7 +129,15 @@ class PesanMasukCreateSerializer(serializers.ModelSerializer):
             )
         return attrs
 
+class KategoriBeritaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = KategoriBerita
+        fields = ("id", "nama", "slug", "urutan")
+
+
 class BeritaListSerializer(serializers.ModelSerializer):
+    kategori = KategoriBeritaSerializer(read_only=True)
+
     """Serializer ringkas untuk daftar berita publik."""
 
     class Meta:
@@ -132,6 +149,7 @@ class BeritaListSerializer(serializers.ModelSerializer):
             "ringkasan",
             "gambar",
             "tanggal_terbit",
+            "kategori",
         )
 
 

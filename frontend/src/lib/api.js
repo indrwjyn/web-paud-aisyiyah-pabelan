@@ -58,6 +58,7 @@ export const api = {
   getLayanan: (params) => request(`/layanan/${buildQuery(params)}`),
   getLayananDetail: (slug) => request(`/layanan/${encodeURIComponent(slug)}/`),
   getBerita: (params) => request(`/berita/${buildQuery(params)}`),
+  getKategoriBerita: () => request('/berita/kategori/'),
   getBeritaDetail: (slug) => request(`/berita/${encodeURIComponent(slug)}/`),
   getTautan: () => request('/tautan/'),
   postPesan: (payload) =>
