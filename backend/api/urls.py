@@ -6,6 +6,7 @@ from .views import (
     AgendaKelolaListCreateView,
     AgendaListView,
     BeritaDetailView,
+    api_root,
     BeritaKelolaDetailView,
     BeritaKelolaListCreateView,
     BeritaListView,
@@ -20,6 +21,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path("", api_root, name="api-root"),
     path("profil/", ProfilDetailView.as_view(), name="profil-detail"),
     path("pengurus/", PengurusListView.as_view(), name="pengurus-list"),
     path("layanan/", LayananListView.as_view(), name="layanan-list"),
