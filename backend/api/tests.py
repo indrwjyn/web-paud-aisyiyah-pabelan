@@ -1,16 +1,21 @@
 import tempfile
 from datetime import timedelta
-from io import StringIO
+from io import BytesIO, StringIO
 
+from django.contrib import admin
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import Agenda, Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
 
 
 class HealthDanProfilAPITest(APITestCase):
@@ -333,3 +338,461 @@ class BeritaAPITest(APITestCase):
     def test_post_berita_publik_ditolak(self):
         response = self.client.post(self.list_url, {"judul": "Coba Tambah"})
         self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+class AgendaAPITest(APITestCase):
+    def setUp(self):
+        self.now = timezone.now()
+        self.list_url = reverse("agenda-list")
+        self.akan_datang_dekat = Agenda.objects.create(
+            judul="Pertemuan Wali Murid",
+            deskripsi="Pembahasan program semester.",
+            lokasi="Aula PAUD",
+            tanggal_mulai=self.now + timedelta(days=2),
+            tanggal_selesai=self.now + timedelta(days=3),
+            aktif=True,
+        )
+        self.sedang_berlangsung = Agenda.objects.create(
+            judul="Lomba Anak",
+            deskripsi="Kegiatan lomba mewarnai bersama.",
+            lokasi="Halaman Sekolah",
+            tanggal_mulai=self.now - timedelta(hours=1),
+            tanggal_selesai=self.now + timedelta(hours=2),
+            aktif=True,
+        )
+        self.akan_datang_tanpa_selesai = Agenda.objects.create(
+            judul="Kunjungan Perpustakaan",
+            deskripsi="Outing edukasi.",
+            lokasi="Perpustakaan Daerah",
+            tanggal_mulai=self.now + timedelta(days=5),
+            aktif=True,
+        )
+        self.selesai_baru = Agenda.objects.create(
+            judul="Pengajian Pagi",
+            deskripsi="Pengajian rutin orang tua.",
+            lokasi="Masjid Sekolah",
+            tanggal_mulai=self.now - timedelta(days=2),
+            tanggal_selesai=self.now - timedelta(days=1),
+            aktif=True,
+        )
+        self.selesai_lama = Agenda.objects.create(
+            judul="Parenting Awal Tahun",
+            deskripsi="Seminar pola asuh.",
+            lokasi="Ruang Kelas B",
+            tanggal_mulai=self.now - timedelta(days=10),
+            aktif=True,
+        )
+        self.nonaktif = Agenda.objects.create(
+            judul="Agenda Nonaktif Rahasia",
+            deskripsi="Tidak boleh tampil ke publik.",
+            lokasi="Arsip",
+            tanggal_mulai=self.now + timedelta(days=1),
+            tanggal_selesai=self.now + timedelta(days=2),
+            aktif=False,
+        )
+
+    def test_agenda_terdaftar_di_admin(self):
+        self.assertIn(Agenda, admin.site._registry)
+
+    def test_validasi_tanggal_selesai_sebelum_tanggal_mulai(self):
+        agenda = Agenda(
+            judul="Agenda Tanggal Salah",
+            tanggal_mulai=self.now + timedelta(days=3),
+            tanggal_selesai=self.now + timedelta(days=2),
+        )
+        with self.assertRaises(ValidationError):
+            agenda.full_clean()
+
+    def test_slug_otomatis_unik(self):
+        pertama = Agenda.objects.create(
+            judul="Rapat Orang Tua",
+            tanggal_mulai=self.now + timedelta(days=3),
+        )
+        kedua = Agenda.objects.create(
+            judul="Rapat Orang Tua",
+            tanggal_mulai=self.now + timedelta(days=4),
+        )
+        self.assertEqual(pertama.slug, "rapat-orang-tua")
+        self.assertEqual(kedua.slug, "rapat-orang-tua-1")
+
+    def test_daftar_agenda_default_hanya_aktif(self):
+        res = self.client.get(self.list_url)
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data["count"], 5)
+        slugs = [item["slug"] for item in res.data["results"]]
+        self.assertNotIn(self.nonaktif.slug, slugs)
+        self.assertNotIn("aktif", res.data["results"][0])
+
+    def test_filter_waktu_akan_datang_dan_urutan(self):
+        res = self.client.get(self.list_url, {"waktu": "akan-datang"})
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data["count"], 3)
+        self.assertEqual(res.data["results"][0]["slug"], self.sedang_berlangsung.slug)
+        self.assertEqual(res.data["results"][1]["slug"], self.akan_datang_dekat.slug)
+        self.assertEqual(res.data["results"][2]["slug"], self.akan_datang_tanpa_selesai.slug)
+
+    def test_filter_waktu_selesai_dan_urutan(self):
+        res = self.client.get(self.list_url, {"waktu": "selesai"})
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data["count"], 2)
+        self.assertEqual(res.data["results"][0]["slug"], self.selesai_baru.slug)
+        self.assertEqual(res.data["results"][1]["slug"], self.selesai_lama.slug)
+
+    def test_filter_waktu_tidak_valid_mengembalikan_400(self):
+        res = self.client.get(self.list_url, {"waktu": "minggu-ini"})
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("waktu", res.data)
+
+    def test_pencarian_agenda_tidak_membocorkan_nonaktif(self):
+        res_lokasi = self.client.get(self.list_url, {"search": "Aula"})
+        self.assertEqual(res_lokasi.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_lokasi.data["count"], 1)
+
+        res_desk = self.client.get(self.list_url, {"search": "mewarnai"})
+        self.assertEqual(res_desk.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_desk.data["count"], 1)
+
+        res_nonaktif = self.client.get(self.list_url, {"search": "Rahasia"})
+        self.assertEqual(res_nonaktif.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_nonaktif.data["count"], 0)
+
+    def test_detail_agenda_aktif_dan_nonaktif_404(self):
+        res_ok = self.client.get(
+            reverse("agenda-detail", kwargs={"slug": self.akan_datang_dekat.slug})
+        )
+        self.assertEqual(res_ok.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_ok.data["judul"], "Pertemuan Wali Murid")
+        self.assertNotIn("aktif", res_ok.data)
+
+        res_404 = self.client.get(
+            reverse("agenda-detail", kwargs={"slug": self.nonaktif.slug})
+        )
+        self.assertEqual(res_404.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_post_agenda_publik_ditolak(self):
+        res = self.client.post(self.list_url, {"judul": "Coba Tambah"})
+        self.assertEqual(res.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+
+
+class AuthJWTAPITest(APITestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.password = "RahasiaUji123!"
+        self.user = user_model.objects.create_user(
+            username="staf_uji",
+            password=self.password,
+            is_staff=True,
+        )
+        self.token_url = reverse("token_obtain_pair")
+        self.refresh_url = reverse("token-refresh")
+
+    def test_login_jwt_berhasil_mengembalikan_access_dan_refresh(self):
+        res = self.client.post(
+            self.token_url,
+            {"username": self.user.username, "password": self.password},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertIn("access", res.data)
+        self.assertIn("refresh", res.data)
+
+    def test_login_jwt_kredensial_salah_mengembalikan_401(self):
+        res = self.client.post(
+            self.token_url,
+            {"username": self.user.username, "password": "salah"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertIn("detail", res.data)
+
+    def test_refresh_token_valid_mengembalikan_token_baru(self):
+        res_login = self.client.post(
+            self.token_url,
+            {"username": self.user.username, "password": self.password},
+            format="json",
+        )
+        refresh = res_login.data["refresh"]
+
+        res_refresh = self.client.post(
+            self.refresh_url,
+            {"refresh": refresh},
+            format="json",
+        )
+        self.assertEqual(res_refresh.status_code, status.HTTP_200_OK)
+        self.assertIn("access", res_refresh.data)
+        self.assertIn("refresh", res_refresh.data)
+
+    def test_refresh_token_tidak_valid_mengembalikan_401(self):
+        res = self.client.post(
+            self.refresh_url,
+            {"refresh": "token-tidak-valid"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertIn("code", res.data)
+
+    def test_bearer_token_tidak_valid_mengembalikan_401(self):
+        res = self.client.get(reverse("agenda-list"), HTTP_AUTHORIZATION="Bearer token-rusak")
+        self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+def buat_gambar_uji(nama: str = "uji.png") -> SimpleUploadedFile:
+    buffer = BytesIO()
+    Image.new("RGB", (20, 20), color=(0, 128, 128)).save(buffer, format="PNG")
+    buffer.seek(0)
+    return SimpleUploadedFile(nama, buffer.read(), content_type="image/png")
+
+
+class KelolaAPITest(APITestCase):
+    def setUp(self):
+        self.now = timezone.now()
+        user_model = get_user_model()
+        self.password = "RahasiaUji123!"
+        self.staff = user_model.objects.create_user(
+            username="staf_kelola",
+            password=self.password,
+            is_staff=True,
+        )
+        self.biasa = user_model.objects.create_user(
+            username="user_biasa",
+            password=self.password,
+            is_staff=False,
+        )
+        self.staff_header = self._ambil_header(self.staff.username, self.password)
+        self.biasa_header = self._ambil_header(self.biasa.username, self.password)
+        self.berita_url = reverse("kelola-berita-list")
+        self.agenda_url = reverse("kelola-agenda-list")
+        self.pesan_url = reverse("kelola-pesan-list")
+
+    def _ambil_header(self, username: str, password: str) -> dict[str, str]:
+        res = self.client.post(
+            reverse("token_obtain_pair"),
+            {"username": username, "password": password},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        return {"HTTP_AUTHORIZATION": f"Bearer {res.data['access']}"}
+
+    def test_endpoint_kelola_tanpa_token_mengembalikan_401(self):
+        for url in (self.berita_url, self.agenda_url, self.pesan_url):
+            res = self.client.get(url)
+            self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_endpoint_kelola_user_non_staff_mengembalikan_403(self):
+        for url in (self.berita_url, self.agenda_url, self.pesan_url):
+            res = self.client.get(url, **self.biasa_header)
+            self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+
+        res_post = self.client.post(
+            self.berita_url,
+            {"judul": "Coba", "isi": "Tidak boleh"},
+            format="json",
+            **self.biasa_header,
+        )
+        self.assertEqual(res_post.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_crud_berita_kelola_dengan_upload_gambar_multipart(self):
+        with tempfile.TemporaryDirectory() as temp_media:
+            with override_settings(MEDIA_ROOT=temp_media):
+                res_create = self.client.post(
+                    self.berita_url,
+                    {
+                        "judul": "Kegiatan Outing Class",
+                        "ringkasan": "Ringkasan outing.",
+                        "isi": "Isi lengkap outing class semester ganjil.",
+                        "status": "draf",
+                        "gambar": buat_gambar_uji("outing.png"),
+                    },
+                    format="multipart",
+                    **self.staff_header,
+                )
+                self.assertEqual(res_create.status_code, status.HTTP_201_CREATED)
+                berita_id = res_create.data["id"]
+                self.assertEqual(res_create.data["slug"], "kegiatan-outing-class")
+                self.assertEqual(res_create.data["status"], "draf")
+                self.assertIsNotNone(res_create.data["gambar"])
+
+                # Draf muncul di kelola, tetapi tidak tampil di endpoint publik
+                res_kelola = self.client.get(
+                    self.berita_url, {"status": "draf"}, **self.staff_header
+                )
+                self.assertEqual(res_kelola.status_code, status.HTTP_200_OK)
+                self.assertEqual(res_kelola.data["count"], 1)
+
+                res_publik_awal = self.client.get(reverse("berita-list"))
+                self.assertEqual(res_publik_awal.data["count"], 0)
+
+                # Terbitkan lewat PATCH JSON tanpa mengunggah ulang gambar
+                detail_url = reverse("kelola-berita-detail", kwargs={"pk": berita_id})
+                res_patch = self.client.patch(
+                    detail_url,
+                    {"status": "terbit"},
+                    format="json",
+                    **self.staff_header,
+                )
+                self.assertEqual(res_patch.status_code, status.HTTP_200_OK)
+                self.assertEqual(res_patch.data["status"], "terbit")
+
+                res_publik_terbit = self.client.get(reverse("berita-list"))
+                self.assertEqual(res_publik_terbit.data["count"], 1)
+
+                res_delete = self.client.delete(detail_url, **self.staff_header)
+                self.assertEqual(res_delete.status_code, status.HTTP_204_NO_CONTENT)
+                self.assertEqual(Berita.objects.count(), 0)
+
+    def test_upload_file_bukan_gambar_ditolak_400(self):
+        file_teks = SimpleUploadedFile(
+            "bukan.txt", b"bukan gambar", content_type="text/plain"
+        )
+        res = self.client.post(
+            self.berita_url,
+            {
+                "judul": "Berita File Salah",
+                "isi": "Isi uji validasi gambar.",
+                "gambar": file_teks,
+            },
+            format="multipart",
+            **self.staff_header,
+        )
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("gambar", res.data)
+
+    def test_crud_agenda_kelola_dan_validasi_tanggal(self):
+        # Tanggal selesai lebih awal ditolak
+        res_invalid = self.client.post(
+            self.agenda_url,
+            {
+                "judul": "Agenda Salah",
+                "tanggal_mulai": (self.now + timedelta(days=3)).isoformat(),
+                "tanggal_selesai": (self.now + timedelta(days=2)).isoformat(),
+            },
+            format="json",
+            **self.staff_header,
+        )
+        self.assertEqual(res_invalid.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("tanggal_selesai", res_invalid.data)
+
+        # Tambah agenda nonaktif
+        res_create = self.client.post(
+            self.agenda_url,
+            {
+                "judul": "Rapat Awal Semester",
+                "lokasi": "Aula Sekolah",
+                "tanggal_mulai": (self.now + timedelta(days=2)).isoformat(),
+                "tanggal_selesai": (self.now + timedelta(days=3)).isoformat(),
+                "aktif": False,
+            },
+            format="json",
+            **self.staff_header,
+        )
+        self.assertEqual(res_create.status_code, status.HTTP_201_CREATED)
+        agenda_id = res_create.data["id"]
+
+        res_filter = self.client.get(
+            self.agenda_url, {"aktif": "false"}, **self.staff_header
+        )
+        self.assertEqual(res_filter.data["count"], 1)
+        self.assertEqual(self.client.get(reverse("agenda-list")).data["count"], 0)
+
+        # PATCH tanggal_mulai melewati tanggal_selesai yang tersimpan ditolak
+        detail_url = reverse("kelola-agenda-detail", kwargs={"pk": agenda_id})
+        res_patch_bad = self.client.patch(
+            detail_url,
+            {"tanggal_mulai": (self.now + timedelta(days=5)).isoformat()},
+            format="json",
+            **self.staff_header,
+        )
+        self.assertEqual(res_patch_bad.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("tanggal_selesai", res_patch_bad.data)
+
+        # Aktifkan lalu hapus
+        res_patch_ok = self.client.patch(
+            detail_url, {"aktif": True}, format="json", **self.staff_header
+        )
+        self.assertEqual(res_patch_ok.status_code, status.HTTP_200_OK)
+        self.assertEqual(self.client.get(reverse("agenda-list")).data["count"], 1)
+
+        res_delete = self.client.delete(detail_url, **self.staff_header)
+        self.assertEqual(res_delete.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(Agenda.objects.count(), 0)
+
+    def test_kelola_pesan_baca_ubah_status_dan_hapus(self):
+        pesan = PesanMasuk.objects.create(
+            nama="Ibu Rahma",
+            telepon="081234567890",
+            subjek="Tanya Biaya Masuk",
+            pesan="Mohon informasi biaya pendaftaran tahun ajaran baru.",
+        )
+        detail_url = reverse("kelola-pesan-detail", kwargs={"pk": pesan.id})
+
+        res_list = self.client.get(
+            self.pesan_url, {"sudah_dibaca": "false"}, **self.staff_header
+        )
+        self.assertEqual(res_list.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_list.data["count"], 1)
+
+        # POST dan PUT tidak diizinkan pada kelola pesan
+        res_post = self.client.post(self.pesan_url, {}, format="json", **self.staff_header)
+        self.assertEqual(res_post.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        res_put = self.client.put(detail_url, {}, format="json", **self.staff_header)
+        self.assertEqual(res_put.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+
+        # Hanya sudah_dibaca yang boleh berubah via PATCH
+        res_patch = self.client.patch(
+            detail_url,
+            {"sudah_dibaca": True, "subjek": "Coba Ubah Subjek"},
+            format="json",
+            **self.staff_header,
+        )
+        self.assertEqual(res_patch.status_code, status.HTTP_200_OK)
+        self.assertTrue(res_patch.data["sudah_dibaca"])
+        self.assertEqual(res_patch.data["subjek"], "Tanya Biaya Masuk")
+
+        res_delete = self.client.delete(detail_url, **self.staff_header)
+        self.assertEqual(res_delete.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(PesanMasuk.objects.count(), 0)
+
+class OpenAPISchemaTest(APITestCase):
+    def test_validasi_skema_openapi_tanpa_warning(self):
+        stdout = StringIO()
+        stderr = StringIO()
+        call_command(
+            "spectacular",
+            validate=True,
+            fail_on_warn=True,
+            stdout=stdout,
+            stderr=stderr,
+        )
+        output = stdout.getvalue()
+        self.assertIn("openapi:", output)
+        self.assertIn("/api/kelola/berita/", output)
+        self.assertEqual(stderr.getvalue(), "")
+
+    def test_endpoint_schema_memuat_route_dan_tag_utama(self):
+        res = self.client.get(reverse("schema"))
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        schema_text = res.content.decode("utf-8")
+        for jalur in (
+            "/api/profil/",
+            "/api/berita/",
+            "/api/agenda/",
+            "/api/kelola/berita/",
+            "/api/kelola/agenda/",
+            "/api/kelola/pesan/",
+            "/api/auth/token/",
+        ):
+            self.assertIn(jalur, schema_text)
+        for tag in (
+            "Publik",
+            "Berita",
+            "Agenda",
+            "Kelola Berita",
+            "Kelola Agenda",
+            "Kelola Pesan",
+        ):
+            self.assertIn(tag, schema_text)
+        self.assertIn("bearer", schema_text)
+
+    def test_endpoint_swagger_ui_dapat_diakses(self):
+        res = self.client.get(reverse("swagger-ui"))
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        html = res.content.decode("utf-8")
+        self.assertIn("swagger-ui", html.lower())

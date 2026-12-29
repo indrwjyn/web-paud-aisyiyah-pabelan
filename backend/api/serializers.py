@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
-from .models import Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+from .models import Agenda, Berita, Layanan, Pengurus, PesanMasuk, Profil, TautanTerkait
+
 
 class ProfilSerializer(serializers.ModelSerializer):
     class Meta:
@@ -142,4 +143,104 @@ class BeritaDetailSerializer(BeritaListSerializer):
             "isi",
             "dibuat_pada",
             "diperbarui_pada",
+        )
+
+class AgendaSerializer(serializers.ModelSerializer):
+    """Serializer publik untuk daftar dan detail agenda kegiatan."""
+
+    class Meta:
+        model = Agenda
+        fields = (
+            "id",
+            "judul",
+            "slug",
+            "deskripsi",
+            "lokasi",
+            "tanggal_mulai",
+            "tanggal_selesai",
+        )
+
+class BeritaKelolaSerializer(serializers.ModelSerializer):
+    """Serializer CRUD berita untuk pengurus (mendukung upload gambar dan draf)."""
+
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+
+    class Meta:
+        model = Berita
+        fields = (
+            "id",
+            "judul",
+            "slug",
+            "ringkasan",
+            "isi",
+            "gambar",
+            "status",
+            "status_label",
+            "tanggal_terbit",
+            "dibuat_pada",
+            "diperbarui_pada",
+        )
+        read_only_fields = ("id", "dibuat_pada", "diperbarui_pada")
+
+
+class AgendaKelolaSerializer(serializers.ModelSerializer):
+    """Serializer CRUD agenda untuk pengurus (termasuk status aktif)."""
+
+    class Meta:
+        model = Agenda
+        fields = (
+            "id",
+            "judul",
+            "slug",
+            "deskripsi",
+            "lokasi",
+            "tanggal_mulai",
+            "tanggal_selesai",
+            "aktif",
+            "dibuat_pada",
+            "diperbarui_pada",
+        )
+        read_only_fields = ("id", "dibuat_pada", "diperbarui_pada")
+
+    def validate(self, attrs):
+        tanggal_mulai = attrs.get(
+            "tanggal_mulai", getattr(self.instance, "tanggal_mulai", None)
+        )
+        tanggal_selesai = attrs.get(
+            "tanggal_selesai", getattr(self.instance, "tanggal_selesai", None)
+        )
+        if tanggal_mulai and tanggal_selesai and tanggal_selesai < tanggal_mulai:
+            raise serializers.ValidationError(
+                {
+                    "tanggal_selesai": (
+                        "Tanggal selesai tidak boleh lebih awal dari tanggal mulai."
+                    )
+                }
+            )
+        return attrs
+
+
+class PesanMasukKelolaSerializer(serializers.ModelSerializer):
+    """Serializer kelola pesan masuk (hanya status sudah_dibaca yang dapat diubah)."""
+
+    class Meta:
+        model = PesanMasuk
+        fields = (
+            "id",
+            "nama",
+            "email",
+            "telepon",
+            "subjek",
+            "pesan",
+            "sudah_dibaca",
+            "dibuat_pada",
+        )
+        read_only_fields = (
+            "id",
+            "nama",
+            "email",
+            "telepon",
+            "subjek",
+            "pesan",
+            "dibuat_pada",
         )
